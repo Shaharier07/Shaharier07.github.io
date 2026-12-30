@@ -1,6 +1,8 @@
+import { experience } from './site.ts';
+
 /** `craft`, `tools`, `lens` and the `words` of a topic are what the drawing shows. They repeat words of the texts, so change both together. */
 export const about = {
-  lead: 'I am a dedicated SQA Lead and Software Quality Assurance professional with 4 years of experience in software testing, quality assurance, and automation across product-based and client-based projects.',
+  lead: `I am a dedicated SQA Lead and Software Quality Assurance professional with ${experience} of professional experience in software testing, quality assurance, and automation across product-based and client-based projects.`,
   summary: [
     'I am passionate about AI-driven Quality Engineering and exploring intelligent QA agents, reusable testing skills, and AI-assisted testing workflows.',
     'My technical expertise includes Manual Testing, Automation Testing, API Testing, Functional Testing, Regression Testing, Exploratory Testing, and End-to-End Testing.',

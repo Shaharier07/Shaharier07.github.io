@@ -60,7 +60,7 @@ A mistake in a data file, such as a missing field, stops the build and prints th
 | Section headings and the line under them | The matching file in `src/sections` |
 | Colours | The top of `src/styles/index.css`. `--type-cool`, `--type-mid` and `--type-warm` colour headings and key words, `--comet-…` the cursor, `--light-…` and `--spot…` the background light |
 
-Two numbers appear in several places. For your experience, search the `src` folder for `4 years`. The number of AI agents is counted from `agentPhases` in `src/data/ai.ts`, so change it only there.
+Two numbers appear in several places. Your experience is `experience` at the top of `src/data/site.ts`: all texts and the resume take it from there. The number of AI agents is counted from `agentPhases` in `src/data/ai.ts`, so change it only there.
 
 ### Resume and preview image
 
@@ -68,6 +68,8 @@ Run `npm run assets` after you edit the content. It rebuilds two files from `src
 
 - the resume PDF, saved in `public` at the path in `resumeFile` (`src/data/site.ts`).
 - `public/og.png`, the image shown when someone shares your link.
+
+The layout of the resume is in `scripts/resume.ts`. It uses the fonts in `scripts/fonts`, which are the site's font with a fixed weight, so that the text in the PDF can be selected and searched. After a change, check that the resume still has two pages.
 
 To use your own resume, replace the PDF and keep the file name. **Running `npm run assets` again overwrites it**, so keep a copy somewhere else.
 
@@ -157,7 +159,7 @@ Open the home page, open a project page and reload it, open an address that does
 index.html        The HTML shell of every page
 vite.config.ts    Build settings
 public/           Files published as they are: icon, images, resume, og.png
-scripts/          The assets, sync:github and page-writing scripts
+scripts/          The assets, sync:github and page-writing scripts, the resume layout and its fonts
 src/data/         All content. Start here
 src/sections/     The sections of the home page
 src/pages/        Home page, project page, not-found page

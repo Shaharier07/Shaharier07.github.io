@@ -38,7 +38,7 @@ export function FactLine() {
           {hot !== null && <g key={hot} className="fact-way"><Flow d={from(hot)} tone="warm" count={5} seconds={7} width={2} /></g>}
         </svg>
       )}
-      <ul className="grid gap-y-5 sm:grid-cols-5">
+      <ul className="grid gap-y-5 sm:grid-cols-[repeat(5,auto)]">
         {site.facts.map((fact, i) => {
           // A fact added later leads to "About me" until it gets a station of its own.
           const { to, Symbol } = stations[i] ?? { to: '/#about', Symbol: ProjectsSymbol };

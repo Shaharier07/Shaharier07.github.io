@@ -1,4 +1,4 @@
-import { site } from './site.ts';
+import { experience, site } from './site.ts';
 
 export type Job = {
   role: string;
@@ -20,7 +20,7 @@ export const jobs: Job[] = [
     role: 'SQA Lead',
     company: site.company,
     dates: 'Early 2026 to present',
-    experience: 'Total SQA experience: 4 years',
+    experience: `Total professional experience: ${experience}`,
     current: true,
     duties: [
       'Lead SQA activities and testing initiatives.',

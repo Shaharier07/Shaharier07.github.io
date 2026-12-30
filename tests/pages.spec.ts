@@ -1,4 +1,5 @@
 import { projects } from '../src/data/projects.ts';
+import { experience } from '../src/data/site.ts';
 import { routes } from '../src/seo.ts';
 import { expect, openIn, pages, test, themeButton, themes, unknownPage, watchForErrors } from './helpers.ts';
 
@@ -93,6 +94,16 @@ test('no page mentions Cypress', async ({ page, request }) => {
     await page.goto(path);
     expect(await page.locator('html').evaluate((el) => el.textContent), `text of ${path}`).not.toMatch(/cypress/i);
   }
+});
+
+test('the years of experience are the same everywhere', async ({ page, request }) => {
+  for (const path of pages) {
+    const html = await (await request.get(path)).text();
+    for (const [years] of html.matchAll(/\d+\+? years?/gi)) expect(years, path).toBe(experience);
+  }
+  await page.goto('/');
+  for (const part of ['#home', '#about', '#experience']) await expect(page.locator(part)).toContainText(experience);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(experience.replace('+', '\\+')));
 });
 
 test('the resume downloads as a real PDF', async ({ page, request }) => {
