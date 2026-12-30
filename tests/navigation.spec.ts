@@ -50,7 +50,7 @@ test('going back from a project returns to the same place on the home page', asy
   const before = await page.evaluate(() => scrollY);
   await link.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(projects.at(-1)!.title);
-  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.goBack();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, -1);
 });
@@ -255,6 +255,7 @@ test.describe('mobile menu motion', () => {
 test('the open mobile menu covers the page without moving it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await page.evaluate(async () => void (await document.fonts.ready));
   const place = () => page.locator('#about').evaluate((el) => [Math.round(el.getBoundingClientRect().top + scrollY), document.documentElement.scrollHeight]);
   const before = await place();
   await page.getByRole('button', { name: 'Open menu' }).click();

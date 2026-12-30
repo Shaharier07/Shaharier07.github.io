@@ -134,7 +134,7 @@ test.describe('experience', () => {
     test('the line draws itself with the scroll and is complete when the menu leads there', async ({ page }) => {
       const missing = () => page.locator('.ascent-line').evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset));
       await expect(page.locator('.ascent-line')).toHaveCount(1);
-      expect(await missing()).toBe(1);
+      await expect.poll(missing).toBe(1);
       await mainMenu(page).getByRole('link', { name: 'Experience' }).click();
       await expectScrolledTo(page, page.locator('#experience'));
       await expect.poll(missing).toBe(0);

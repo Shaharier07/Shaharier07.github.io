@@ -35,8 +35,21 @@ export function SiteLayout() {
       return () => cancelAnimationFrame(frame);
     } else if (location.hash) {
       const target = document.getElementById(location.hash.slice(1));
-      target?.scrollIntoView();
-      target?.focus({ preventScroll: true });
+      if (!target) return;
+      target.scrollIntoView();
+      target.focus({ preventScroll: true });
+      if (navigation === 'POP') return;
+      // Safari sometimes ends a long smooth scroll too early. The page then jumps the rest of the way, unless the visitor takes over.
+      const watch = new AbortController();
+      const { signal } = watch;
+      const stop = () => watch.abort();
+      window.addEventListener('scrollend', () => target.scrollIntoView({ behavior: 'instant' }), { signal, once: true });
+      for (const input of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(input, stop, { signal, passive: true });
+      const limit = setTimeout(stop, 4000);
+      return () => {
+        clearTimeout(limit);
+        stop();
+      };
     } else if (navigation !== 'POP') {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
