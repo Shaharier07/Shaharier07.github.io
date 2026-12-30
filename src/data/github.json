@@ -1,0 +1,117 @@
+{
+  "savedAt": "2026-12-30",
+  "repos": [
+    {
+      "name": "QA-agent-skills",
+      "html_url": "https://github.com/Shaharier07/QA-agent-skills",
+      "description": null,
+      "language": "Python",
+      "pushed_at": "2026-12-30T06:29:23Z"
+    },
+    {
+      "name": "Automation-Framework",
+      "html_url": "https://github.com/Shaharier07/Automation-Framework",
+      "description": null,
+      "language": "TypeScript",
+      "pushed_at": "2026-12-14T10:40:36Z"
+    },
+    {
+      "name": "Performance-Testing",
+      "html_url": "https://github.com/Shaharier07/Performance-Testing",
+      "description": "Performance-Testing-using JMeter",
+      "language": "HTML",
+      "pushed_at": "2022-02-16T19:53:04Z"
+    },
+    {
+      "name": "Foodpanda_Manual_Testing",
+      "html_url": "https://github.com/Shaharier07/Foodpanda_Manual_Testing",
+      "description": null,
+      "language": null,
+      "pushed_at": "2021-12-22T04:51:34Z"
+    },
+    {
+      "name": "Jadroo-Manual-test-case",
+      "html_url": "https://github.com/Shaharier07/Jadroo-Manual-test-case",
+      "description": null,
+      "language": null,
+      "pushed_at": "2021-12-07T11:15:35Z"
+    },
+    {
+      "name": "Diabetes_detection",
+      "html_url": "https://github.com/Shaharier07/Diabetes_detection",
+      "description": null,
+      "language": "Jupyter Notebook",
+      "pushed_at": "2021-12-06T10:31:11Z"
+    },
+    {
+      "name": "Api-testing-Student-details",
+      "html_url": "https://github.com/Shaharier07/Api-testing-Student-details",
+      "description": null,
+      "language": "HTML",
+      "pushed_at": "2021-12-02T12:19:00Z"
+    },
+    {
+      "name": "Api-testing-booking-",
+      "html_url": "https://github.com/Shaharier07/Api-testing-booking-",
+      "description": null,
+      "language": "HTML",
+      "pushed_at": "2021-12-02T12:16:20Z"
+    },
+    {
+      "name": "Quiz-Test",
+      "html_url": "https://github.com/Shaharier07/Quiz-Test",
+      "description": "Java Swing project",
+      "language": "Java",
+      "pushed_at": "2021-11-29T12:11:04Z"
+    },
+    {
+      "name": "Blood_Donation",
+      "html_url": "https://github.com/Shaharier07/Blood_Donation",
+      "description": "Under-graduate software development (2) Project ",
+      "language": "C#",
+      "pushed_at": "2021-11-29T11:58:32Z"
+    },
+    {
+      "name": "laser_tripwire_alarm",
+      "html_url": "https://github.com/Shaharier07/laser_tripwire_alarm",
+      "description": "Class Work",
+      "language": null,
+      "pushed_at": "2021-10-31T07:50:05Z"
+    },
+    {
+      "name": "Password-Based-Door-Lock-System--Astonish-Coders-project",
+      "html_url": "https://github.com/Shaharier07/Password-Based-Door-Lock-System--Astonish-Coders-project",
+      "description": "Micro-controller project ",
+      "language": "C++",
+      "pushed_at": "2021-10-31T07:43:02Z"
+    },
+    {
+      "name": "Animation-Graphics",
+      "html_url": "https://github.com/Shaharier07/Animation-Graphics",
+      "description": "Undergraduate project (graphics)",
+      "language": "C++",
+      "pushed_at": "2021-10-31T07:12:21Z"
+    },
+    {
+      "name": "Smart-Home",
+      "html_url": "https://github.com/Shaharier07/Smart-Home",
+      "description": "Undergraduate Project",
+      "language": null,
+      "pushed_at": "2021-10-31T07:02:46Z"
+    },
+    {
+      "name": "Smart-Blind-Strick-using-Iot-",
+      "html_url": "https://github.com/Shaharier07/Smart-Blind-Strick-using-Iot-",
+      "description": "My undergraduate project",
+      "language": "C++",
+      "pushed_at": "2021-10-31T06:57:19Z"
+    },
+    {
+      "name": "My-first-work",
+      "html_url": "https://github.com/Shaharier07/My-first-work",
+      "description": "Portfolio",
+      "language": "CSS",
+      "pushed_at": "2021-08-14T15:21:43Z"
+    }
+  ]
+}
