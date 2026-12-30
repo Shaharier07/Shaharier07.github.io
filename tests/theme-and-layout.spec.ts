@@ -126,6 +126,8 @@ for (const theme of themes) {
     await mainMenu(page).getByRole('link').evaluateAll((links) =>
       (links as HTMLElement[]).forEach((link) => {
         link.dataset.colour = getComputedStyle(link).color;
+        // At once: links normally fade from one colour to the next.
+        link.style.transition = 'none';
         link.style.setProperty('color', 'transparent', 'important');
       }));
     const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);

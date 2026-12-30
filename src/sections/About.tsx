@@ -1,21 +1,16 @@
+import { Highlight } from '../components/Highlight';
+import { QualityLens } from '../components/journey/QualityLens';
 import { Section } from '../components/Section';
 import { about } from '../data/about';
 
 export const About = () => (
   <Section id="about" title="About me">
-    <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
-      <div>
-        <p className="text-[clamp(1.25rem,1.1rem+0.7vw,1.6rem)] leading-snug font-medium">{about.lead}</p>
-        <div className="mt-8 grid max-w-[65ch] gap-5 text-muted">{about.summary.map((p) => <p key={p}>{p}</p>)}</div>
+    <div className="grid gap-x-20 gap-y-8 lg:grid-cols-[1.2fr_1fr]">
+      <p className="rise text-[clamp(1.25rem,1.1rem+0.7vw,1.6rem)] leading-snug font-medium">{about.lead}</p>
+      <div className="rise grid max-w-[65ch] gap-4 text-muted">
+        {about.summary.map((p) => <p key={p}><Highlight text={p} words={[about.lens]} /></p>)}
       </div>
-      <dl className="grid content-start gap-7">
-        {about.topics.map((t) => (
-          <div key={t.title}>
-            <dt className="text-xl font-bold font-stretch-semi-expanded">{t.title}</dt>
-            <dd className="mt-1.5 text-muted">{t.text}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
+    <QualityLens />
   </Section>
 );

@@ -1,0 +1,44 @@
+/*
+ * How things move. A section, or a <Stage> inside one, gets data-live while it is on screen and data-seen once it has been.
+ * Without scripts, and with reduced motion, everything simply stands in its final place.
+ */
+@layer components {
+  /* Tones for SVG drawings: put one of these on a group and use currentColor. */
+  .tone-cool, .flow-cool { color: var(--comet-cool); }
+  .tone-warm, .flow-warm { color: var(--comet-warm); }
+  .tone-pass, .flow-pass { color: var(--pass); }
+  .tone-fail, .flow-fail { color: var(--fail); }
+
+  /* src/components/Flow.tsx. The lengths need their px: without it Chromium keeps the lights still and Firefox drops the dashes. */
+  .flow { fill: none; stroke-linecap: round; }
+  .flow-line { stroke: currentColor; stroke-opacity: 0.28; transition: stroke-opacity 300ms; }
+  .flow-light, .flow-glow { stroke: currentColor; stroke-dasharray: 0.01px calc(100px / var(--count) - 0.01px); opacity: 0; transition: opacity 300ms; }
+  .flow-light { stroke: color-mix(in srgb, currentColor 55%, var(--comet-core)); }
+  .flow[data-active='true'] .flow-line { stroke-opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow[data-active='true'] .flow-light { opacity: 1; animation: flow var(--seconds) linear infinite; }
+  .flow[data-active='true'] .flow-glow { opacity: 0.22; animation: flow var(--seconds) linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: calc(-100px * var(--turns, 1)); } }
+
+  /* Comes up when its section is first seen. --i sets its turn. */
+  [data-seen] .rise { animation: rise 760ms cubic-bezier(0.2, 0.75, 0.3, 1) calc(var(--i, 0) * 90ms) backwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+  [data-seen] .appear { animation: appear 900ms ease-out calc(var(--i, 0) * 90ms) backwards; }
+  @keyframes appear { from { opacity: 0; } }
+  /* A line that draws itself. Needs pathLength={1}. */
+  .draw { stroke-dasharray: 1; }
+  [data-seen] .draw { animation: draw 1400ms ease-out calc(var(--i, 0) * 120ms) backwards; }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  /* Quiet life for things that float or glow. Stagger with --i. */
+  .float { animation: float 7s ease-in-out calc(var(--i, 0) * -1.3s) infinite alternate; }
+  @keyframes float { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+  .pulse { animation: pulse 2.8s ease-in-out calc(var(--i, 0) * -0.4s) infinite alternate; }
+  @keyframes pulse { from { opacity: 0.45; } }
+
+  /* Nothing moves off screen. */
+  [data-stage]:not([data-live]) {
+    &, &::before, &::after, & *, & *::before, & *::after { animation-play-state: paused !important; }
+  }
+}

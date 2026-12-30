@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
+import { Ambient } from '../components/Ambient';
 import { Cursor } from '../components/Cursor';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
@@ -41,7 +42,7 @@ export function SiteLayout() {
     }
   }, [location, navigation]);
 
-  // The glass panel under the pointer gets a soft light at the pointer's position.
+  // The glass panel under the mouse or finger gets a soft light at that position.
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       const panel = e.target instanceof Element ? e.target.closest<HTMLElement>('.glass') : null;
@@ -51,12 +52,16 @@ export function SiteLayout() {
       panel.style.setProperty('--y', `${e.clientY - box.top}px`);
     };
     window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
+    window.addEventListener('pointerdown', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onMove);
+    };
   }, []);
 
   return (
     <>
-      <div className="ambient" aria-hidden="true" />
+      <Ambient />
       <a href="#main" className="fixed top-2 left-2 z-50 -translate-y-20 rounded-full bg-marker px-4 py-3 font-semibold text-marker-ink focus:translate-y-0">Skip to content</a>
       <Header />
       <main id="main" tabIndex={-1}><Outlet /></main>

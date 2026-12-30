@@ -2,10 +2,10 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 import { Link } from 'react-router';
 
 const base =
-  'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-base font-semibold transition duration-150';
+  'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-base font-semibold transition duration-150 motion-safe:active:scale-[0.97]';
 const variants = {
-  primary: 'bg-marker text-marker-ink shadow-[inset_0_-10px_18px_-12px_rgb(0_0_0/0.35)] hover:opacity-85',
-  secondary: 'border border-line bg-panel text-ink hover:border-accent hover:text-accent',
+  primary: 'bg-marker text-marker-ink shadow-[inset_0_-10px_18px_-12px_rgb(0_0_0/0.35)] hover:opacity-85 active:opacity-75',
+  secondary: 'border border-line bg-panel text-ink hover:border-accent hover:text-accent active:border-accent active:text-accent',
 };
 type Variant = { variant?: keyof typeof variants };
 

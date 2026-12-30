@@ -5,11 +5,14 @@ export const clientWork = {
   lead: 'I work closely with clients and cross-functional teams to understand business requirements, validate customized solutions, and ensure every delivered feature meets functional and quality expectations.',
   from: 'Client expectations',
   to: 'Software quality',
-  /** Four areas, in the order the work usually happens. `icon` is one of the names in src/sections/Clients.tsx. */
+  /**
+   * Four areas, in the order the work usually happens. `stages` are the stops of an area on the bridge,
+   * each with the number of `items` that belong to it, in order.
+   */
   areas: [
     {
-      icon: 'meetings',
       title: 'Client Communication & Meetings',
+      stages: [{ name: 'Client communication', items: 4 }],
       items: [
         'Participate in client meetings and requirement discussions',
         'Understand client expectations and business requirements',
@@ -18,8 +21,12 @@ export const clientWork = {
       ],
     },
     {
-      icon: 'customization',
       title: 'Requirement Analysis & Customization Testing',
+      stages: [
+        { name: 'Requirement analysis', items: 1 },
+        { name: 'Customization validation', items: 2 },
+        { name: 'Integration testing', items: 1 },
+      ],
       items: [
         'Analyze client-specific requirements and custom features',
         'Validate customized functionality against business requirements',
@@ -28,8 +35,8 @@ export const clientWork = {
       ],
     },
     {
-      icon: 'coordination',
       title: 'Client Handling & Coordination',
+      stages: [{ name: 'Feedback and defect resolution', items: 4 }],
       items: [
         'Handle client queries, feedback and reported issues',
         'Coordinate with developers, project managers and other stakeholders',
@@ -38,8 +45,8 @@ export const clientWork = {
       ],
     },
     {
-      icon: 'quality',
       title: 'Client-Specific Quality Assurance',
+      stages: [{ name: 'Final quality verification', items: 4 }],
       items: [
         'Validate client-specific workflows and configurations',
         'Verify different business scenarios and user requirements',
@@ -48,6 +55,8 @@ export const clientWork = {
       ],
     },
   ],
+  /** Feedback goes back over the bridge: from this stop to that one, counted from 0. */
+  feedback: { from: 4, to: 2 },
   evidence: {
     text: 'At 6amTech I have met clients regularly and checked customized versions of 6amMart, Demandium and 6Valley against what each client asked for.',
     link: { label: 'View the customization work', href: '/projects/client-customization' },

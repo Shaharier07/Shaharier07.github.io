@@ -1,75 +1,109 @@
-import { ClipboardCheck, Handshake, MessagesSquare, ShieldCheck, SlidersHorizontal, UsersRound } from 'lucide-react';
+import { ShieldCheck, UsersRound } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ButtonLink } from '../components/Button';
+import { Bridge } from '../components/connect/Bridge';
+import { Requirement } from '../components/connect/Requirement';
+import { Stage } from '../components/Stage';
 import { clientWork as c } from '../data/clients';
+import { useCycle } from '../hooks/useCycle';
+import { useLive } from '../hooks/useLive';
 
-const icons = { meetings: MessagesSquare, customization: SlidersHorizontal, coordination: Handshake, quality: ClipboardCheck };
-
-// The bridge is drawn for the 1184 px wide page column and scales with it.
-const cable = 'M0 24Q592 216 1184 24';
-const hangers = [140.5, 441.5, 742.5, 1043.5].map((x) => {
-  const t = x / 1184;
-  return { x, y: 24 + 384 * t * (1 - t) };
+/** The stops of the bridge, each with its own part of the texts. */
+const stages = c.areas.flatMap((area, a) => {
+  let next = 0;
+  return area.stages.map((s) => ({ name: s.name, area: a, items: area.items.slice(next, (next += s.items)) }));
 });
+const areas = c.areas.map((area, a) => ({ title: area.title, first: stages.findIndex((s) => s.area === a), stops: stages.flatMap((s, i) => (s.area === a ? [i] : [])) }));
 
-const Bridge = () => (
-  <svg viewBox="0 0 1184 156" aria-hidden="true" className="bridge block w-full overflow-visible max-lg:hidden">
-    <defs>
-      <linearGradient id="bridge-cable" x1="0" x2="1184" y1="0" y2="0" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor="var(--warm)" />
-        <stop offset=".5" stopColor="var(--ink)" />
-        <stop offset="1" stopColor="var(--accent)" />
-      </linearGradient>
-    </defs>
-    {hangers.map(({ x, y }) => <path key={x} className="bridge-hanger" d={`M${x} ${y}V156`} />)}
-    <path d={cable} fill="none" stroke="url(#bridge-cable)" strokeWidth="2" strokeOpacity=".6" />
-    <path d={cable} pathLength={100} className="bridge-pulse" stroke="url(#bridge-cable)" />
-    {hangers.map(({ x, y }) => <circle key={x} cx={x} cy={y} r="4" fill="var(--ink)" />)}
-  </svg>
-);
+/** Width of each stop on wide screens, in the 1184 px of the page column. */
+const widths = [254, 158, 158, 158, 232, 224];
+const starts = widths.map((_, i) => widths.slice(0, i).reduce((sum, w) => sum + w, 0));
 
-const pill = 'glass glass-bar inline-flex w-fit items-center gap-3 rounded-full py-2.5 pr-6 pl-3 text-lg font-bold font-stretch-semi-expanded';
+const ends = { 'Client Expectations': 'type-key-warm', 'Software Quality': 'type-key' } as Record<string, string>;
+const headline = c.headline.split(new RegExp(`(${Object.keys(ends).join('|')})`));
 
-export const Clients = () => (
-  <section id="clients" tabIndex={-1} aria-labelledby="clients-title" className="client-band my-10 border-y border-line py-20 md:py-28">
-    <div className="shell">
-      <h2 id="clients-title" className="text-xl font-bold text-warm sm:text-2xl">{c.title}</h2>
-      <p className="mt-4 max-w-5xl text-[clamp(2.2rem,1.3rem+3.7vw,4.5rem)] leading-[1.03] font-semibold tracking-tight text-balance font-stretch-semi-expanded">{c.headline}</p>
-      <p className="mt-6 max-w-[62ch] text-lg text-muted">{c.lead}</p>
+const stopOf = (target: EventTarget) => Number((target as Element).closest<HTMLElement>('[data-stop]')?.dataset.stop ?? -1);
 
-      <div className="bridge-group relative mt-14 lg:mt-16">
-        <p className={`${pill} relative z-10 lg:absolute lg:top-0 lg:left-0`}>
-          <span className="grid size-9 place-items-center rounded-full bg-warm text-paper"><UsersRound size={19} aria-hidden="true" /></span>{c.from}
-        </p>
-        <Bridge />
-        <ol className="grid gap-x-5 md:grid-cols-2 md:gap-y-5 max-lg:md:mt-6 lg:grid-cols-4">
-          {c.areas.map((a) => {
-            const Icon = icons[a.icon];
-            return (
-              <li key={a.title} className="client-area flex flex-col">
-                <span aria-hidden="true" className="ml-10 h-6 w-px bg-line md:hidden" />
-                <div className="glass client-card flex-1 rounded-3xl p-6">
-                  <span className="client-icon mb-6 grid size-14 place-items-center rounded-2xl border border-line">
-                    <Icon size={27} strokeWidth={1.5} aria-hidden="true" />
-                  </span>
-                  <h3 className="text-xl leading-tight font-bold lg:min-h-25">{a.title}</h3>
-                  <ul className="mt-5 grid gap-3">
-                    {a.items.map((i) => <li key={i} className="border-t border-line pt-3 text-[0.9688rem] leading-snug text-muted">{i}</li>)}
-                  </ul>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        <span aria-hidden="true" className="ml-10 block h-6 w-px bg-line md:hidden" />
-        <p className={`${pill} relative z-10 max-lg:md:mt-6 lg:absolute lg:top-0 lg:right-0`}>
-          <span className="grid size-9 place-items-center rounded-full bg-accent text-paper"><ShieldCheck size={19} aria-hidden="true" /></span>{c.to}
-        </p>
+export function Clients() {
+  const bridge = useLive<HTMLDivElement>('0px 0px -20% 0px');
+  // The mouse only looks ahead. A click, a tap or the keyboard decides.
+  const [pointed, setPointed] = useState(-1);
+  const [step, choose, running] = useCycle(stages.length, bridge.live && pointed < 0, 3400);
+  const stage = pointed < 0 ? step : pointed;
+  // On narrow screens the way runs down the page: the requirement crosses while the visitor scrolls.
+  const [passed, setPassed] = useState(0);
+  const list = useRef<HTMLOListElement>(null);
+  const shown = !running || bridge.live || pointed >= 0;
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries.findLast((e) => e.isIntersecting);
+      if (!entry) return;
+      setPassed(stopOf(entry.target));
+      choose(stopOf(entry.target));
+    }, { rootMargin: '-46% 0px -52% 0px' });
+    // On wide screens these have no box of their own, so nothing happens there.
+    list.current!.querySelectorAll('.crossing-stop').forEach((stop) => observer.observe(stop));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section id="clients" tabIndex={-1} aria-labelledby="clients-title" className="client-band crossing my-10 border-y border-line py-20 md:py-28">
+      <div className="shell">
+        <Stage>
+          <h2 id="clients-title" className="rise text-xl font-bold text-warm sm:text-2xl">{c.title}</h2>
+          <p className="rise mt-4 max-w-5xl text-[clamp(2.2rem,1.3rem+3.7vw,4.5rem)] leading-[1.03] font-semibold tracking-tight text-balance font-stretch-semi-expanded" style={{ '--i': 1 } as CSSProperties}>
+            {headline.map((part, i) => (ends[part] ? <span key={i} className={ends[part]}>{part}</span> : part))}
+          </p>
+          <p className="rise mt-6 max-w-[62ch] text-lg text-muted" style={{ '--i': 2 } as CSSProperties}>{c.lead}</p>
+        </Stage>
+
+        <div className="crossing-picture">
+          <p className="crossing-end crossing-client" data-on={(shown && stage === 0) || undefined}>
+            <span><UsersRound size={20} aria-hidden="true" /></span>{c.from}
+          </p>
+          <Bridge ref={bridge.ref} stops={starts} stage={stage} feedback={c.feedback} />
+          <Stage className="crossing-ground">
+            <div aria-hidden="true" className="crossing-rail"><div className="crossing-trail" /><div className="crossing-walk"><Requirement stage={passed} /></div></div>
+            <ol
+              ref={list}
+              style={{ '--stops': widths.map((w) => `${w}fr`).join(' ') } as CSSProperties}
+              onPointerOver={(e) => e.pointerType === 'mouse' && setPointed(stopOf(e.target))}
+              onPointerLeave={() => setPointed(-1)}
+              onPointerUp={(e) => e.pointerType !== 'mouse' && stopOf(e.target) >= 0 && choose(stopOf(e.target))}
+            >
+              {areas.map((area, a) => (
+                <li
+                  key={area.title} data-stop={area.first} data-lit={(shown && stages[stage].area === a) || undefined}
+                  className="crossing-area rise" style={{ '--i': a + 2, '--span': area.stops.length } as CSSProperties}
+                >
+                  <h3>{area.title}</h3>
+                  {area.stops.map((i, n) => (
+                    <div
+                      key={i} data-stop={i} data-on={(shown && stage === i) || undefined} data-done={(shown && i < stage) || undefined}
+                      data-back={i === c.feedback.from ? 'start' : i === c.feedback.to ? 'end' : i > c.feedback.to && i < c.feedback.from ? 'way' : undefined}
+                      className="crossing-stop" style={{ '--n': n + 1 } as CSSProperties}
+                    >
+                      <button type="button" aria-pressed={shown && stage === i} onClick={() => choose(i)} onFocus={() => choose(i)} className="crossing-station">
+                        <span aria-hidden="true" className="crossing-bead" />{stages[i].name}
+                      </button>
+                      <ul>{stages[i].items.map((item) => <li key={item}>{item}</li>)}</ul>
+                    </div>
+                  ))}
+                </li>
+              ))}
+            </ol>
+          </Stage>
+          <p className="crossing-end crossing-product" data-on={(shown && stage === stages.length - 1) || undefined}>
+            <span><ShieldCheck size={20} aria-hidden="true" /></span>{c.to}
+          </p>
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-x-12 gap-y-6">
+          <p className="max-w-[60ch] text-lg font-medium">{c.evidence.text}</p>
+          <ButtonLink href={c.evidence.link.href}>{c.evidence.link.label}</ButtonLink>
+        </div>
       </div>
-
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-x-12 gap-y-6">
-        <p className="max-w-[60ch] text-lg font-medium">{c.evidence.text}</p>
-        <ButtonLink href={c.evidence.link.href}>{c.evidence.link.label}</ButtonLink>
-      </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+}

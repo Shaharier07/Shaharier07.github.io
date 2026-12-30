@@ -8,9 +8,13 @@ export type Job = {
   experience?: string;
   current?: boolean;
   duties: string[];
+  /** The drawing beside the job, one of the names in src/components/journey/RoleSketch.tsx. */
+  sketch?: 'lead' | 'custom' | 'panels' | 'first';
+  /** Project pages about the products of this job: a `slug` from src/data/projects.ts and the words for the link. */
+  projects?: { slug: string; label: string }[];
 };
 
-/** Newest job first. Add earlier positions as more entries and the timeline grows. */
+/** Newest job first. Add earlier positions as more entries and the timeline grows. The site draws them the other way round, from the first job up. */
 export const jobs: Job[] = [
   {
     role: 'SQA Lead',
@@ -30,6 +34,7 @@ export const jobs: Job[] = [
       'Support automation adoption.',
       'Mentor and guide SQA team members.',
     ],
+    sketch: 'lead',
   },
   {
     role: 'SQA Engineer (Grade I)',
@@ -41,6 +46,8 @@ export const jobs: Job[] = [
       'Validate customized features and integrations across platforms.',
       'Resolve issues with clients and make sure the final product meets quality standards.',
     ],
+    sketch: 'custom',
+    projects: [{ slug: 'client-customization', label: 'Client customization' }],
   },
   {
     role: 'Jr. SQA Engineer',
@@ -50,11 +57,15 @@ export const jobs: Job[] = [
       'Worked on 6amMart: admin panel, store panel and mobile apps.',
       'Worked on StackFood: admin panel, store panel and mobile apps.',
     ],
+    sketch: 'panels',
+    projects: [{ slug: '6ammart', label: '6amMart' }, { slug: 'stackfood', label: 'StackFood' }],
   },
   {
     role: 'Trainee SQA Engineer',
     company: '6amTech',
     dates: 'Jun 2022 to Aug 2022',
     duties: ['Worked on 6POS: admin panel and mobile app.'],
+    sketch: 'first',
+    projects: [{ slug: '6pos', label: '6POS' }],
   },
 ];

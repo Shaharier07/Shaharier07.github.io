@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
+@import './motion.css';
+@import './sections/journey.css';
+@import './sections/process.css';
+@import './sections/projects.css';
+@import './sections/constellations.css';
+@import './sections/connect.css';
+@import './sections/footer.css';
 
 /*
  * Black glass, lit from behind by one cool and one warm light.
@@ -19,7 +26,7 @@
   --fail: #ffa59c;
   --marker: #f3f6fa;
   --marker-ink: #06080b;
-  --mark: rgb(191 224 255 / 0.2);
+  --mark: rgb(191 224 255 / 0.16);
   --sheen: rgb(255 255 255 / 0.075);
   --rim-bright: rgb(255 255 255 / 0.55);
   --rim-dim: rgb(255 255 255 / 0.07);
@@ -29,6 +36,15 @@
   --cursor-active: #ff9d57;
   --light-cool: rgb(74 128 184 / 0.32);
   --light-warm: rgb(196 112 58 / 0.24);
+  --light-deep: rgb(70 92 178 / 0.2);
+  --spot: rgb(88 154 226 / 0.21);
+  --spot-warm: rgb(228 142 86 / 0.17);
+  --comet-core: #ffffff;
+  --comet-cool: #5aaeff;
+  --comet-warm: #ff9d57;
+  --type-cool: #8fcbff;
+  --type-mid: #c9bdff;
+  --type-warm: #ffbd8a;
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -38,9 +54,9 @@
   --line: rgb(13 24 38 / 0.16);
   --ink: #0a0e13;
   --muted: #434c58;
-  --accent: #0a4a80;
-  --warm: #8a4312;
-  --pass: #0f6043;
+  --accent: #08457a;
+  --warm: #823f10;
+  --pass: #0d5a3e;
   --fail: #a8231b;
   --marker: #0a0e13;
   --marker-ink: #ffffff;
@@ -54,6 +70,15 @@
   --cursor-active: #d9641c;
   --light-cool: rgb(120 176 228 / 0.42);
   --light-warm: rgb(244 178 128 / 0.4);
+  --light-deep: rgb(140 160 232 / 0.26);
+  --spot: rgb(104 172 236 / 0.25);
+  --spot-warm: rgb(248 168 108 / 0.32);
+  --comet-core: #1c6fb8;
+  --comet-cool: #3f97e0;
+  --comet-warm: #e87a34;
+  --type-cool: #0a5596;
+  --type-mid: #5b46a8;
+  --type-warm: #863807;
 }
 
 @theme inline {
@@ -98,21 +123,54 @@
   }
   section:focus, main:focus { outline: none; }
   ::selection { background: var(--marker); color: var(--marker-ink); }
+  a, button, summary { transition: color 220ms, text-decoration-color 220ms; }
   button { cursor: pointer; }
 }
 
 @layer components {
-  /* The two studio lights behind the glass, with fine grain so they do not band. */
+  /*
+   * The studio lights behind the glass, with fine grain so they do not band. src/components/Ambient.tsx sets data-mood
+   * for the section on screen and moves the lights with the mouse. Only opacity and position change, which is cheap.
+   */
   .ambient {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background:
-      radial-gradient(58rem 44rem at 88% 6%, var(--light-cool), transparent 68%),
-      radial-gradient(50rem 40rem at 2% 96%, var(--light-warm), transparent 66%),
-      radial-gradient(44rem 30rem at 30% 40%, color-mix(in srgb, var(--light-cool) 32%, transparent), transparent 70%),
-      var(--paper);
+    overflow: hidden;
+    background: var(--paper);
   }
+  .ambient-light {
+    position: absolute;
+    translate: calc(-50% + var(--dx, 0vw)) calc(-50% + var(--dy, 0vh));
+    background: radial-gradient(closest-side, var(--light), transparent);
+    opacity: var(--level, 1);
+    transition: opacity 1400ms ease-in-out;
+  }
+  .ambient-cool { --light: var(--light-cool); left: 88%; top: 6%; width: min(79rem, 210vw); height: 60rem; }
+  .ambient-warm { --light: var(--light-warm); left: 2%; top: 96%; width: min(66rem, 200vw); height: 53rem; }
+  .ambient-deep { --light: var(--light-deep); left: 34%; top: 42%; width: min(64rem, 190vw); height: 44rem; }
+  [data-mood='opening'] .ambient-deep { --level: 0.7; }
+  [data-mood='cool'] .ambient-cool { --dx: -8vw; --dy: 10vh; }
+  [data-mood='cool'] .ambient-warm { --level: 0.6; --dy: 6vh; }
+  [data-mood='cool'] .ambient-deep { --level: 0.75; --dx: -10vw; --dy: 16vh; }
+  [data-mood='deep'] .ambient-cool { --level: 0.7; --dy: 26vh; }
+  [data-mood='deep'] .ambient-warm { --level: 0.7; --dx: -4vw; }
+  [data-mood='deep'] .ambient-deep { --dx: 12vw; --dy: -14vh; }
+  [data-mood='warm'] .ambient-cool { --level: 0.65; --dx: 4vw; --dy: -6vh; }
+  [data-mood='warm'] .ambient-warm { --dx: 8vw; --dy: -10vh; }
+  [data-mood='warm'] .ambient-deep { --level: 0.6; --dx: 20vw; --dy: 12vh; }
+  /* The light that follows the comet, with a warm one on top that comes up over links. */
+  .spotlight { position: absolute; top: 0; left: 0; opacity: 0; }
+  .spotlight::before, .spotlight-warm {
+    --light: var(--spot);
+    content: '';
+    position: absolute;
+    width: 50rem;
+    height: 50rem;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, var(--light), color-mix(in srgb, var(--light) 72%, transparent) 22%, color-mix(in srgb, var(--light) 34%, transparent) 48%, color-mix(in srgb, var(--light) 9%, transparent) 74%, transparent);
+  }
+  .spotlight-warm { --light: var(--spot-warm); opacity: 0; }
   .ambient::after {
     content: '';
     position: absolute;
@@ -139,7 +197,10 @@
     padding: 1px;
     border-radius: inherit;
     pointer-events: none;
-    background: linear-gradient(140deg, var(--rim-bright), var(--rim-dim) 32%, var(--rim-dim) 68%, var(--rim-cool));
+    background:
+      radial-gradient(20rem circle at var(--x, 50%) var(--y, 0%), color-mix(in srgb, var(--accent) calc(var(--lit) * 80%), transparent), transparent 70%),
+      linear-gradient(140deg, var(--rim-bright), var(--rim-dim) 32%, var(--rim-dim) 68%, var(--rim-cool));
+    transition: --lit 300ms;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
   /* Light that follows the pointer. The position is set in SiteLayout. */
@@ -156,28 +217,28 @@
   }
   @media (hover: hover) {
     .glass:hover::after { opacity: 1; }
+    .glass:not(.glass-bar):hover::before { --lit: 1; }
+  }
+  /* On touch screens a tap lights the panel where the finger is, and the light fades out slowly. */
+  @media (hover: none) {
+    .glass::after { transition-duration: 700ms; }
+    .glass:not(.glass-bar):active::after { opacity: 1; transition-duration: 80ms; }
   }
 
-  /* Client work: a band lit warm on the client side and cool on the quality side, with a bridge between them. */
+  /* The last light of the page rises from its lower edge. */
+  .footer-light {
+    background:
+      radial-gradient(min(56rem, 90vw) 15rem at 72% 100%, var(--light-cool), transparent),
+      radial-gradient(min(40rem, 80vw) 13rem at 10% 100%, var(--light-warm), transparent);
+  }
+
+  /* Client work: a band lit warm on the client side and cool on the quality side. The bridge is in sections/connect.css. */
   .client-band {
     background:
       radial-gradient(min(46rem, 70vw) 34rem at 0% 24%, var(--light-warm), transparent 72%),
       radial-gradient(min(52rem, 70vw) 38rem at 100% 62%, var(--light-cool), transparent 72%),
       var(--panel);
   }
-  .bridge-hanger { stroke: var(--ink); stroke-opacity: 0.3; stroke-width: 1.5; transition: stroke 250ms, stroke-opacity 250ms; }
-  .bridge-pulse { fill: none; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 5 95; stroke-dashoffset: 5; opacity: 0; }
-  .client-card { transition: translate 250ms; }
-  .client-icon { color: var(--accent); background: var(--well); transition: background-color 250ms, color 250ms, box-shadow 250ms; }
-  .client-area:hover .client-icon {
-    color: #2a1003;
-    background: #ffbd8a;
-    box-shadow: 0 0 34px -4px rgb(255 160 96 / 0.7);
-  }
-  .bridge-group:has(.client-area:nth-child(1):hover) .bridge-hanger:nth-of-type(1),
-  .bridge-group:has(.client-area:nth-child(2):hover) .bridge-hanger:nth-of-type(2),
-  .bridge-group:has(.client-area:nth-child(3):hover) .bridge-hanger:nth-of-type(3),
-  .bridge-group:has(.client-area:nth-child(4):hover) .bridge-hanger:nth-of-type(4) { stroke: #ff9d57; stroke-opacity: 1; }
 
   /* The portrait: light behind the frame, the agent network around it, and a deep shadow under it. */
   .portrait-light {
@@ -201,33 +262,99 @@
     box-shadow: 0 50px 90px -36px var(--drop), 0 0 0 1px var(--rim-dim), 0 0 70px -22px var(--light-cool);
   }
 
-  /* The pointer: a light with a glass ring behind it. src/components/Cursor.tsx moves both and sets data-cursor. */
+  /* The card of an agent in the network. src/components/AgentCard.tsx sets its place, and data-sheet on small screens. */
+  .agent-card {
+    position: absolute;
+    z-index: 45;
+    width: 21.5rem;
+    /* The mouse goes through it, so it never stands between a visitor and the next agent. */
+    pointer-events: none;
+    background: linear-gradient(155deg, var(--sheen), transparent 42%) color-mix(in srgb, var(--paper) 80%, transparent);
+    box-shadow: 0 30px 80px -30px var(--drop), 0 0 60px -20px var(--light-warm);
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 14px;
+    transition: opacity 180ms, translate 180ms, visibility 180ms;
+  }
+  .agent-card[data-open='true'] { opacity: 1; visibility: visible; translate: 0 0; transition-duration: 280ms; transition-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .agent-card-close { display: none; }
+  .agent-card-now { background: linear-gradient(90deg, var(--type-cool), var(--type-warm)); }
+  .agent-card[data-sheet='true'] {
+    position: fixed;
+    inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 30rem;
+    max-height: calc(100dvh - 6.5rem);
+    margin-inline: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .agent-card[data-sheet='true'][data-open='true'] { pointer-events: auto; }
+  .agent-card[data-sheet='true'] .agent-card-close { display: grid; }
+  canvas[data-hot] { cursor: pointer; }
+
+  /* The comet. src/components/Cursor.tsx moves the head and the halo and sets data-cursor, src/utils/comet.ts draws the tail. */
+  .comet { position: fixed; top: 0; left: 0; z-index: 99; width: 100%; height: 100%; pointer-events: none; }
   .cursor { position: fixed; top: 0; left: 0; z-index: 100; pointer-events: none; will-change: transform; }
   .cursor > div {
     position: absolute;
     border-radius: 999px;
     translate: -50% -50%;
     opacity: 0;
-    transition: opacity 200ms, width 220ms ease-out, height 220ms ease-out, scale 160ms, background-color 220ms, border-color 220ms, box-shadow 220ms;
+    transition: opacity 200ms, width 260ms ease-out, height 260ms ease-out, scale 160ms, background-color 260ms, border-color 260ms, box-shadow 260ms;
   }
   .cursor-dot {
     width: 9px;
     height: 9px;
-    background: var(--cursor);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 16px 2px color-mix(in srgb, var(--cursor) 60%, transparent);
+    background: color-mix(in srgb, var(--cursor) 25%, var(--comet-head));
+    box-shadow: 0 0 7px 1px color-mix(in srgb, var(--cursor) 85%, transparent), 0 0 24px 5px color-mix(in srgb, var(--cursor) 42%, transparent);
   }
   .cursor-ring {
     width: 38px;
     height: 38px;
-    border: 1.5px solid color-mix(in srgb, var(--cursor) 75%, transparent);
-    background: color-mix(in srgb, var(--cursor) 7%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--cursor) 16%, transparent);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--cursor) 24%, transparent), transparent);
   }
-  [data-cursor] .cursor { --cursor: var(--accent); }
+  [data-cursor] .cursor { --cursor: var(--accent); --comet-head: #ffffff; }
+  [data-theme='light'] .cursor { --comet-head: var(--comet-core); }
   [data-cursor='link'] .cursor { --cursor: var(--cursor-active); }
-  [data-cursor='plain'] .cursor > div, [data-cursor='link'] .cursor > div { opacity: 1; }
-  [data-cursor='link'] .cursor-ring { width: 58px; height: 58px; }
-  [data-cursor='link'] .cursor-dot { width: 5px; height: 5px; }
+  :root:not([data-cursor='text'])[data-cursor] .cursor > div { opacity: 1; }
+  [data-cursor='card'] .cursor-ring { width: 46px; height: 46px; border-color: color-mix(in srgb, var(--cursor) 34%, transparent); }
+  [data-cursor='link'] .cursor-ring { width: 58px; height: 58px; border-color: color-mix(in srgb, var(--cursor) 75%, transparent); }
+  [data-cursor='link'] .cursor-dot {
+    width: 7px;
+    height: 7px;
+    box-shadow: 0 0 9px 2px var(--cursor), 0 0 34px 8px color-mix(in srgb, var(--cursor) 50%, transparent);
+  }
   [data-pressed='true'] .cursor-ring { scale: 0.72; }
+
+  /*
+   * Colour in the type. Three steps, from the cool light to the warm one: --type-cool, --type-mid and --type-warm.
+   * type-gradient: the key words of the headline. type-title: headings that end in a touch of colour, cool and warm in turn.
+   * type-key and type-key-warm: key words in running text. Body text stays plain.
+   * The plain `color` stays readable by itself, for high contrast mode, printing and browsers without clipped backgrounds.
+   */
+  .type-gradient, .type-title {
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .type-gradient {
+    color: var(--type-cool);
+    background-image: linear-gradient(100deg, var(--type-cool), var(--type-mid) 34%, var(--type-warm) 66%, var(--type-cool));
+    background-size: 220% 100%;
+  }
+  .type-title {
+    --end: var(--type-cool);
+    width: fit-content;
+    /* Room for letters that reach below the line. */
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+    background-image: linear-gradient(100deg, var(--ink) 30%, var(--end) 105%);
+  }
+  section:nth-of-type(even) .type-title { --end: var(--type-warm); }
+  .type-gradient::selection, .type-title::selection { -webkit-text-fill-color: var(--marker-ink); }
+  .type-key { color: var(--type-cool); }
+  .type-key-warm { color: var(--type-warm); }
 
   .bead {
     border-radius: 999px;
@@ -247,21 +374,31 @@
   padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
 
+/* How strongly the rim of a glass panel lights up near the mouse. Registered, so that it can fade. */
+@property --lit { syntax: '<number>'; inherits: false; initial-value: 0; }
+
 /* The normal cursor gives way only while the drawn one is showing. Text fields keep theirs. */
-:root:is([data-cursor='plain'], [data-cursor='link']) * { cursor: none; }
+:root[data-comet] * { cursor: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  .ambient-light { transition: opacity 1400ms ease-in-out, translate 1800ms ease-in-out; }
+  @media (hover: hover) and (pointer: fine) { .ambient-light, .spotlight { will-change: transform, opacity; } }
+  .type-gradient { animation: type-gradient 14s ease-in-out infinite alternate; }
+  @keyframes type-gradient { to { background-position: 100% 0; } }
+  .agent-card-body { animation: agent-card 320ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+  @keyframes agent-card { from { opacity: 0; translate: 0 10px; } }
+  .agent-card-topic, .agent-card-step { animation: agent-card 360ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
   /* Agents light up one after another when a request is chosen. */
-  /* A light crosses the bridge from the client to the finished product. */
-  .bridge-pulse { opacity: 1; animation: bridge-pulse 7s linear infinite; }
-  @keyframes bridge-pulse { from { stroke-dashoffset: 5; } 70%, to { stroke-dashoffset: -100; } }
-  @media (hover: hover) { .client-area:hover .client-card { translate: 0 -6px; } }
   .chain-step { animation: chain-step 260ms ease-out backwards; }
   @keyframes chain-step { from { opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) {
+  .agent-card { translate: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@media print, (forced-colors: active) {
+  .type-gradient, .type-title { background-image: none; -webkit-text-fill-color: currentColor; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass { backdrop-filter: none; background: color-mix(in srgb, var(--paper) 88%, var(--ink)); }

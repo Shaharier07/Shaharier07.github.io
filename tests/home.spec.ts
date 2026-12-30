@@ -2,9 +2,8 @@ import { agentRequests, aiWorkflow } from '../src/data/ai.ts';
 import { codeSamples } from '../src/data/automation.ts';
 import { clientWork } from '../src/data/clients.ts';
 import { education, publications } from '../src/data/education.ts';
-import { projects } from '../src/data/projects.ts';
 import { skillEvidence, skillGroups } from '../src/data/skills.ts';
-import { expect, expectScrolledTo, mainMenu, test, textIsLight } from './helpers.ts';
+import { expect, expectScrolledTo, mainMenu, test } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -31,6 +30,8 @@ test('choosing a testing request shows the agents that start, in order', async (
 test('the request picker works with the arrow keys', async ({ page }) => {
   const radios = page.getByRole('group', { name: 'Choose a request' }).getByRole('radio');
   await radios.first().check();
+  // In Safari a click does not move the focus to a radio button.
+  await radios.first().focus();
   await page.keyboard.press('ArrowDown');
   await expect(radios.nth(1)).toBeChecked();
   await expect(page.getByTestId('agent-chain')).toContainText(agentRequests[1].steps[0].agents[0]);
@@ -52,6 +53,27 @@ test('AI workflow steps open one at a time and can be closed', async ({ page }) 
   await button(first.name).press('Enter');
   await expect(page.getByText(first.text)).toBeHidden();
   await expect(button(first.name)).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('the AI workflow follows the arrow keys, and wraps around', async ({ page }) => {
+  const nodes = page.locator('#ai').getByRole('button', { name: new RegExp(aiWorkflow.map((s) => s.name).join('|')) });
+  await expect(nodes).toHaveCount(aiWorkflow.length);
+  await nodes.first().focus();
+  const expectOpen = async (index: number) => {
+    await expect(nodes.nth(index)).toBeFocused();
+    await expect(nodes.nth(index)).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText(aiWorkflow[index].text)).toBeVisible();
+  };
+  await page.keyboard.press('ArrowLeft');
+  await expectOpen(aiWorkflow.length - 1);
+  await page.keyboard.press('ArrowRight');
+  await expectOpen(0);
+  await page.keyboard.press('ArrowDown');
+  await expectOpen(1);
+  await page.keyboard.press('End');
+  await expectOpen(aiWorkflow.length - 1);
+  await page.keyboard.press('Home');
+  await expectOpen(0);
 });
 
 test('the client section follows the projects and leads to the customization work', async ({ page }) => {
@@ -108,35 +130,6 @@ test('the skills highlighter marks the skills of the chosen project', async ({ p
   await expect(marked).toHaveCount(0);
 });
 
-test('the checkout drawing changes language, direction, theme and size', async ({ page }) => {
-  const card = page.getByRole('article').filter({ has: page.getByTestId('condition-screen') });
-  await expect(card).toHaveCount(1);
-  await expect(card).toContainText(projects.find((p) => p.illustration === 'conditions')!.title);
-  const screen = card.getByTestId('condition-screen');
-  const choose = (name: string) => card.getByRole('radio', { name, exact: true }).check();
-
-  await choose('Arabic');
-  await expect(screen).toHaveAttribute('dir', 'rtl');
-  await expect(screen).toHaveAttribute('lang', 'ar');
-  const arabic = await screen.innerText();
-  await choose('English');
-  await expect(screen).toHaveAttribute('dir', 'ltr');
-  await expect(screen).not.toHaveText(arabic);
-  await choose('Bangla');
-  await expect(screen).toHaveAttribute('lang', 'bn');
-
-  await choose('Light');
-  await expect.poll(() => textIsLight(screen)).toBe(false);
-  await choose('Dark');
-  await expect.poll(() => textIsLight(screen)).toBe(true);
-
-  const width = async () => (await screen.boundingBox())!.width;
-  await choose('Phone');
-  const phone = await width();
-  await choose('Desktop');
-  await expect.poll(width).toBeGreaterThan(phone);
-});
-
 test('the code tabs follow the arrow keys, and wrap around', async ({ page }) => {
   const tabs = page.getByRole('tablist', { name: 'Code from the framework' }).getByRole('tab');
   const panel = page.getByRole('tabpanel');
@@ -156,4 +149,56 @@ test('the code tabs follow the arrow keys, and wrap around', async ({ page }) =>
   }
   await page.keyboard.press('ArrowLeft');
   await expectOpen(codeSamples.length - 1);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('the code tabs stay on one row, and the chosen one moves fully into view', async ({ page }) => {
+    const list = page.getByRole('tablist', { name: 'Code from the framework' });
+    const tabs = list.getByRole('tab');
+    await expect(list).toHaveAttribute('data-more-right');
+    const tops = await tabs.evaluateAll((all) => all.map((tab) => tab.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(1);
+
+    await tabs.last().tap();
+    await expect(tabs.last()).toBeInViewport({ ratio: 1 });
+    await expect(list).toHaveAttribute('data-more-left');
+    await expect(list).not.toHaveAttribute('data-more-right');
+  });
+
+  test('a code sample shows on which side it hides more, and starts at its first column', async ({ page }) => {
+    const code = page.getByRole('tabpanel').locator('pre');
+    await expect(code).toHaveAttribute('data-more-right');
+    await expect(code).not.toHaveAttribute('data-more-left');
+    await code.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+    await expect(code).toHaveAttribute('data-more-left');
+    await expect(code).not.toHaveAttribute('data-more-right');
+
+    await page.getByRole('tab', { selected: false }).first().tap();
+    await expect(code).not.toHaveAttribute('data-more-left');
+    await expect(code).toHaveJSProperty('scrollLeft', 0);
+  });
+
+  test('a tap lights one area of the client work at a time', async ({ page }) => {
+    const areas = page.locator('#clients .crossing-area');
+    const lit = page.locator('#clients .crossing-area[data-lit]');
+    await expect(lit).toHaveCount(0);
+    for (const { title } of [clientWork.areas[1], clientWork.areas[2]]) {
+      const heading = areas.getByRole('heading', { name: title });
+      await heading.scrollIntoViewIfNeeded();
+      // Scrolling also lights an area. The tap has to come after that, as it does with a finger.
+      await page.waitForTimeout(150);
+      await heading.tap();
+      await expect(lit).toHaveCount(1);
+      await expect(lit).toContainText(title);
+    }
+  });
+
+  test('switches, tabs and buttons in the sections are at least 44 px high', async ({ page }) => {
+    const small = await page.locator('main').getByRole('radio').or(page.locator('main').getByRole('tab')).or(page.locator('main').getByRole('button'))
+      // A radio button is as large as the label around it.
+      .evaluateAll((all) => all.filter((el) => (el.closest('label') ?? el).getBoundingClientRect().height < 44).map((el) => el.outerHTML.slice(0, 120)));
+    expect(small).toEqual([]);
+  });
 });

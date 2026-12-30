@@ -1,5 +1,5 @@
 export const automationSkills = [
-  'Playwright', 'JavaScript', 'BDD', 'Cucumber', 'Page Object Model', 'Reusable Automation Architecture',
+  'Playwright', 'TypeScript', 'BDD', 'Cucumber', 'Page Object Model', 'Reusable Automation Architecture',
   'Automated Regression Testing', 'Test Reporting',
 ];
 
@@ -81,3 +81,35 @@ export const codeSamples = [
   * if (type == 'apikey') authHeaders[auth.apiKeyHeader] = auth.apiKey`,
   },
 ];
+
+/**
+ * How the excerpts belong to the five steps. `parts` are the pieces of the file beside the code, each with the words of the
+ * excerpt it is joined to: the file leads into the code (`into: 'code'`) or the code into the file.
+ */
+export const stepCode: { sample: string; into: 'code' | 'file'; file: string; parts: { name: string; word: string }[] }[] = [
+  { sample: 'api-auth', into: 'code', file: 'Test case', parts: [{ name: 'Title', word: 'Scenario:' }, { name: 'Steps', word: '* def type' }] },
+  { sample: 'api-auth', into: 'file', file: 'API tests', parts: [{ name: 'Bearer token', word: 'Authorization' }, { name: 'API key', word: 'auth.apiKeyHeader' }] },
+  { sample: 'page-object', into: 'code', file: 'Step definition', parts: [{ name: 'Open', word: 'open' }, { name: 'Click', word: 'click' }, { name: 'Fill', word: 'fill' }] },
+  { sample: 'page-object', into: 'file', file: 'Failure screenshot', parts: [{ name: 'The element', word: 'this.el(target)' }] },
+  {
+    sample: 'evidence',
+    into: 'file',
+    file: 'Report',
+    parts: [
+      { name: 'Annotated screenshot', word: 'captureEvidence' }, { name: 'Result', word: 'status' },
+      { name: 'Failed step', word: 'stepName' }, { name: 'What happened', word: 'actual' },
+    ],
+  },
+];
+
+/** At which of the five steps each item of `automationSkills` is at work. */
+export const skillSteps: Record<string, number[]> = {
+  Playwright: [2, 3],
+  TypeScript: [2, 3],
+  BDD: [0, 1],
+  Cucumber: [1, 2],
+  'Page Object Model': [3],
+  'Reusable Automation Architecture': [2, 3],
+  'Automated Regression Testing': [0, 4],
+  'Test Reporting': [4],
+};

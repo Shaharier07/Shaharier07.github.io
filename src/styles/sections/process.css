@@ -1,0 +1,342 @@
+/* The process visuals: the rules of the agent team, the workflow pipeline, the file flow and the release loop. */
+@layer components {
+  /* The paper that everything here is drawn on. */
+  :root { --sheet-fill: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
+  :root[data-theme='light'] { --sheet-fill: #f7f9fc; }
+
+  /* The pen for the drawings in src/components/process. A tone class sets the colour, --at the turn of a part. */
+  .d-sheet { fill: var(--sheet-fill); stroke: var(--ink); stroke-opacity: 0.4; stroke-width: 1.4; }
+  .d-bar { fill: var(--ink); fill-opacity: 0.3; }
+  .d-bar-lit { fill: currentColor; fill-opacity: 0.85; }
+  .d-line, .d-strong, .d-ring, .d-dashed { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .d-strong { stroke-width: 5; }
+  .d-dashed { stroke: var(--ink); stroke-opacity: 0.42; stroke-width: 1.5; stroke-dasharray: 3 6; }
+  .d-solid { fill: currentColor; }
+  .d-glow { fill: currentColor; fill-opacity: 0.18; }
+  .d-idle { fill: var(--ink); fill-opacity: 0.2; }
+  .d-disc { fill: color-mix(in srgb, currentColor 24%, var(--paper)); stroke: currentColor; stroke-width: 1.4; }
+  .d-orb { fill: color-mix(in srgb, var(--comet-cool) 34%, var(--paper)); stroke: var(--comet-cool); stroke-width: 1.4; }
+  .d-layer { fill: color-mix(in srgb, currentColor 22%, var(--paper)); stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+  .d-text { fill: var(--ink); font-size: 20px; font-weight: 600; }
+  .s-line { stroke-opacity: 0.45; }
+  .s-send { stroke-dasharray: 0.01 200; opacity: 0; }
+
+  /* More pens: the sheet in front, the pointer, the outline of a page, and remarks. */
+  .d-sheet-now { stroke: var(--comet-cool); stroke-opacity: 0.9; }
+  .d-outline { fill: none; stroke: var(--ink); stroke-opacity: 0.4; stroke-width: 1.4; }
+  .d-pointer { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
+  .d-mark { stroke-width: 4; }
+  .s-scan { opacity: 0; }
+  .s-tour { transform: translate(196px, 220px); }
+
+  /*
+   * The pipeline. On wide screens the stages stand in a row and the open one unfolds below all of them.
+   * On a phone the same list runs downwards, and the stage opens between its node and the next one.
+   */
+  .pipe { --node: 3.25rem; --tube: 0.625rem; --stub: 1.5rem; padding: 1rem; }
+  .pipe-button { display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 0.875rem; width: 100%; min-height: var(--node); text-align: left; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+  .pipe-number { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pipe-node {
+    position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: var(--node); height: var(--node);
+    border-radius: 999px; border: 1.5px solid var(--line); color: var(--muted); background: var(--sheet-fill);
+    transition: color 400ms, background-color 400ms, border-color 400ms, scale 400ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .pipe-run { position: relative; display: block; width: var(--tube); height: var(--stub); margin-left: calc((var(--node) - var(--tube)) / 2); overflow: hidden; border-inline: 1.5px solid var(--line); background: var(--well); transition: background-color 400ms; }
+  .pipe-run i { position: absolute; inset: 0; opacity: 0; }
+  .pipe-run i::before { content: ''; position: absolute; top: 0; left: 50%; width: 0.375rem; height: 0.375rem; translate: -50% 0; border-radius: 999px; background: var(--comet-warm); }
+  .pipe-step:last-child:not([data-state='now']) .pipe-run { display: none; }
+  .pipe-step[data-state='done'] .pipe-node { color: var(--accent); border-color: color-mix(in srgb, var(--comet-cool) 70%, transparent); }
+  .pipe-step[data-state='done'] .pipe-run { background: color-mix(in srgb, var(--comet-cool) 38%, transparent); }
+  .pipe-step[data-state='now'] .pipe-node { color: #2a1003; border-color: transparent; background: radial-gradient(circle at 34% 28%, #ffe9d8, #ffbd8a 46%, #e08a4c) #ffbd8a; scale: 1.08; }
+  .pipe-step[data-state='now'] .pipe-name { color: var(--warm); }
+  @media (hover: hover) { .pipe-button:hover .pipe-node { border-color: var(--accent); color: var(--accent); } .pipe-step[data-state='now'] .pipe-button:hover .pipe-node { color: #2a1003; } }
+  .pipe-button:active .pipe-node { scale: 0.95; }
+
+  .chamber { position: relative; margin-bottom: var(--stub); padding: 1rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--well); }
+  .chamber[hidden] { display: none; }
+  .pipe-step:last-child .chamber { margin-bottom: 0; }
+  .chamber-scene { border: 1px solid var(--line); border-radius: 0.875rem; background: radial-gradient(70% 90% at 30% 20%, color-mix(in srgb, var(--comet-cool) 9%, transparent), transparent); }
+  /* Room for the longest text, so that the page does not move when the stage changes. */
+  .chamber-text { margin-top: 1rem; min-height: 6.6rem; font-size: 1.125rem; line-height: 1.45; }
+  .chamber-team { display: flex; margin-top: 0.75rem; }
+  .chamber-team svg { flex: none; overflow: visible; }
+
+  /*
+   * What is implemented hangs on the repository and is lit. What is planned stands beside it, dashed and without light.
+   * The rows are 2.75rem high, as in Capabilities.tsx.
+   */
+  .grid-hub { display: grid; place-items: center; width: 6.5rem; height: 6.5rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--comet-cool) 60%, transparent); background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--comet-cool) 34%, var(--paper)), var(--paper) 72%); box-shadow: 0 0 60px -12px var(--comet-cool); }
+  .wire { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-opacity: 0.6; }
+  .wire-light { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.01 200; opacity: 0; }
+  .planned { border: 1.5px dashed color-mix(in srgb, var(--ink) 34%, transparent); }
+  .planned-dot { flex: none; width: 0.875rem; height: 0.875rem; border: 1.5px dashed var(--muted); border-radius: 999px; }
+
+  /*
+   * The file flow: five sheets of paper with their contents, not nodes on a line. The rows have fixed heights, so that the
+   * joins in FileFlow.tsx meet them. On a phone the sheets stand below each other with the text beside them.
+   */
+  .files { --sheet: 8rem; --join: 2.25rem; position: relative; }
+  .file-step { position: relative; display: grid; grid-template-columns: var(--sheet) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.125rem; }
+  .file {
+    position: relative; z-index: 1; grid-row: 1 / 3; display: block; height: 11.5rem; padding: 3.125rem 0 0; overflow: hidden;
+    border: 1.5px solid var(--line); border-radius: 0.75rem 1.625rem 0.75rem 0.75rem; color: var(--ink); font-size: 0.8125rem;
+    background: linear-gradient(200deg, color-mix(in srgb, var(--sheet-fill) 92%, var(--ink)), var(--sheet-fill) 55%);
+    transition: border-color 300ms, translate 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .file-head { position: absolute; inset: 0 0 auto; display: flex; align-items: center; height: 2.5rem; padding-inline: 0.75rem; border-bottom: 1px solid var(--line); }
+  .file-head::before { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: color-mix(in srgb, var(--comet-warm) 55%, transparent); }
+  .file-head b { position: relative; padding: 0 0.5rem; border-radius: 999px; line-height: 1.375rem; color: #2a1003; background: #ffbd8a; }
+  .file-row { display: flex; align-items: center; gap: 0.4375rem; height: 1.75rem; padding-inline: 0.75rem; }
+  .file-row b { font-weight: 600; }
+  .file-row svg { flex: none; }
+  .file-row[data-lit='true'] { color: var(--accent); background: color-mix(in srgb, var(--comet-cool) 24%, transparent); }
+  .file-line { flex: none; height: 0.375rem; border-radius: 999px; background: currentColor; opacity: 0.32; }
+  .file-row[data-lit='true'] .file-line { opacity: 0.9; }
+  .file-failed { display: grid; place-items: center; width: 1.125rem; height: 1.125rem; border-radius: 999px; color: var(--paper); background: var(--fail); }
+  .file-shot { position: relative; display: grid; gap: 0.375rem; margin: 0.25rem 0.75rem; padding: 0.625rem; height: 5.75rem; align-content: start; border: 1px solid var(--line); border-radius: 0.5rem; color: var(--ink); }
+  .file-shot > span:last-child { width: 58%; height: 1.75rem; margin-top: 0.25rem; border: 2px solid var(--comet-warm); border-radius: 0.5rem; }
+  .file-step[data-now='true'] .file { border-color: var(--comet-cool); }
+  .file-join { grid-row: 3; grid-column: 1; display: block; height: var(--join); }
+  .file-join svg { display: block; overflow: visible; }
+  .file-name { align-self: end; padding-top: 0.5rem; }
+  .file-name button { display: flex; align-items: flex-start; min-height: 2.75rem; padding-block: 0.25rem 0.375rem; line-height: 1.2; text-align: left; font: inherit; font-size: 1.1875rem; font-weight: 700; }
+  /* The whole sheet belongs to its button. */
+  .file-name button::after { content: ''; position: absolute; z-index: 2; inset: 0 auto auto 0; width: var(--sheet); height: 11.5rem; border-radius: 0.75rem 1.625rem 0.75rem 0.75rem; }
+  .file-name button:focus-visible { outline: none; }
+  .file-name button:focus-visible::after { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .file-name button[aria-pressed='true'] { color: var(--accent); }
+  .file-text { color: var(--muted); font-size: 0.96875rem; }
+  @media (hover: hover) { .file-step:has(button:hover) .file { translate: 0 -4px; border-color: var(--accent); } }
+  /* The ID runs through every file. Its light leaves the box at the end, and the clip keeps the page from growing with it. */
+  .file-thread { overflow-y: clip; position: absolute; top: 0; bottom: 6rem; left: 1.75rem; width: 2px; background: color-mix(in srgb, var(--comet-warm) 55%, transparent); }
+  .file-thread i { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .file-thread i::before { content: ''; position: absolute; top: 0; left: 50%; width: 0.625rem; height: 0.625rem; translate: -50% -50%; border-radius: 999px; background: var(--comet-warm); box-shadow: 0 0 14px var(--comet-warm); }
+
+  /* The code and the file it is joined to. */
+  .code-band { position: absolute; z-index: -1; inset-inline: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tone) 22%, transparent) 40%); }
+  .code-word { padding: 0.0625rem 0.1875rem; margin: 0 -0.1875rem; border-radius: 0.25rem; font-weight: 700; color: var(--word); background: color-mix(in srgb, var(--tone) 20%, transparent); }
+  .code-joined { --tone: var(--comet-warm); --word: var(--type-warm); display: grid; }
+  .code-joined[data-into='code'] { --tone: var(--comet-cool); --word: var(--type-cool); }
+  /* A file that leads into the code stands before it. */
+  .code-joined[data-into='code'] > :first-child { order: 2; }
+  .joined-before { display: flex; flex-direction: column-reverse; }
+  .joined-lines { display: none; overflow: visible; }
+  .joined-down { width: 1.5rem; height: 2rem; margin-left: 1.5rem; }
+  .joined-file { overflow: hidden; border: 1.5px solid color-mix(in srgb, var(--tone) 60%, transparent); border-radius: 0.75rem 1.625rem 0.75rem 0.75rem; background: var(--sheet-fill); }
+  .joined-word { font-size: 0.8125rem; font-weight: 600; color: var(--word); }
+
+  .tool { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding-block: 0.375rem; border-top: 1px solid var(--line); font-weight: 500; line-height: 1.25; transition: color 300ms; }
+  .tool[data-lit='true'] { color: var(--accent); }
+  .tool-marks { display: flex; flex: none; gap: 0.3125rem; }
+  .tool-marks i { width: 0.6875rem; height: 0.9375rem; border: 1px solid color-mix(in srgb, var(--ink) 38%, transparent); border-radius: 0.125rem 0.3125rem 0.125rem 0.125rem; transition: background-color 300ms, border-color 300ms, scale 300ms; }
+  .tool-marks i[data-on='true'] { background: color-mix(in srgb, var(--comet-cool) 60%, transparent); border-color: var(--comet-cool); }
+  .tool-marks i[data-now='true'] { scale: 1.2; }
+  .tool-marks i[data-on='true'][data-now='true'] { background: var(--comet-warm); border-color: var(--comet-warm); }
+
+  /*
+   * The release loop. On wide screens a ring with the texts around it, measured in --u so that ring, names and texts move
+   * together. Below that it is one long track: down along the stages on the left, and back up to the plan on the right.
+   */
+  .loop { position: relative; padding: 2.5rem 1.75rem 1.5rem 0; }
+  .loop-ring { display: none; }
+  .loop-back { overflow-y: clip; position: absolute; inset: 0 0 0 1.3125rem; border: 2px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 1.75rem; transition: border-color 500ms; }
+  /* Arrows on the way back up. */
+  .loop-back::before, .loop-back::after { content: ''; position: absolute; right: -0.4375rem; width: 0.75rem; height: 0.75rem; border: solid var(--type-warm); border-width: 2px 0 0 2px; rotate: 45deg; }
+  .loop-back::before { top: 30%; }
+  .loop-back::after { top: 70%; }
+  .loop-back[data-on='true'] { border-color: color-mix(in srgb, var(--comet-warm) 80%, transparent); }
+  .loop-back i { position: absolute; inset: 1.75rem -2px 1.75rem auto; width: 2px; opacity: 0; }
+  .loop-back i::before { content: ''; position: absolute; top: 0; left: 50%; width: 0.75rem; height: 0.75rem; translate: -50% -50%; border-radius: 999px; background: var(--comet-warm); box-shadow: 0 0 18px var(--comet-warm); }
+  .loop-stage { position: relative; padding: 0 0 2.25rem 3.5rem; }
+  .loop-stage:last-child { padding-bottom: 0.5rem; }
+  .loop-name button { display: flex; align-items: center; min-height: 2.75rem; margin-left: -3.5rem; text-align: left; font: inherit; font-size: 1.5rem; font-weight: 700; }
+  .loop-dot { flex: none; width: 1.375rem; height: 1.375rem; margin: 0 1.375rem 0 0.6875rem; border: 2px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 999px; background: var(--paper); transition: background-color 400ms, border-color 400ms, box-shadow 400ms, scale 400ms; }
+  .loop-stage[data-done='true'] .loop-dot { border-color: var(--comet-cool); }
+  .loop-stage[data-now='true'] .loop-dot { border-color: #ffd9bd; background: var(--comet-warm); box-shadow: 0 0 22px var(--comet-warm); scale: 1.12; }
+  .loop-question { font-weight: 500; color: var(--accent); font-size: 1.0625rem; line-height: 1.35; text-wrap: balance; }
+  .loop-text dl { display: grid; gap: 1rem 1.75rem; margin-top: 0.875rem; }
+  .loop-text dt { font-weight: 700; line-height: 1.3; }
+  .loop-text dd { margin-top: 0.125rem; color: var(--muted); font-size: 0.96875rem; line-height: 1.5; text-wrap: pretty; }
+  .loop-again { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; font-weight: 600; color: var(--warm); }
+
+  .gate { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+  .gate-drawing { flex: none; width: 6.25rem; }
+  .gate-frame { fill: none; stroke: color-mix(in srgb, var(--ink) 60%, transparent); stroke-width: 3; stroke-linecap: round; transition: stroke 500ms; }
+  .gate-door { fill: color-mix(in srgb, var(--ink) 16%, var(--paper)); stroke: color-mix(in srgb, var(--ink) 38%, transparent); transform-origin: 44px 0; }
+  .gate-door-right { transform-origin: 156px 0; }
+  .gate-light { fill: color-mix(in srgb, var(--pass) 30%, var(--paper)); }
+  .gate-way { fill: var(--pass); fill-opacity: 0.45; }
+  .gate[data-open='true'] .gate-door { transform: scaleX(0.16); }
+  .gate[data-open='true'] .gate-frame { stroke: var(--pass); }
+  .gate-inputs { display: grid; gap: 0.25rem; margin-top: 0.375rem; font-size: 0.875rem; line-height: 1.35; color: var(--muted); }
+  .gate-inputs li { display: flex; align-items: center; gap: 0.5rem; transition: color 400ms; }
+  .gate-inputs span { flex: none; width: 0.625rem; height: 0.625rem; border: 1.5px solid var(--muted); border-radius: 999px; transition: background-color 400ms, border-color 400ms; }
+  .gate-inputs li[data-on='true'] { color: var(--ink); }
+  .gate-inputs li[data-on='true'] span { border-color: var(--pass); background: var(--pass); }
+
+  .loop-track { fill: none; stroke: var(--ink); stroke-opacity: 0.22; stroke-width: 2; }
+  .loop-arrow, .loop-return { fill: none; stroke: none; }
+  .loop-tip, .loop-tip-warm { fill: none; stroke: color-mix(in srgb, var(--ink) 65%, transparent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .loop-tip-warm { stroke: var(--comet-warm); }
+  .loop-return { stroke: var(--comet-warm); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; stroke-opacity: 0.75; transition: stroke-opacity 400ms, stroke-width 400ms; }
+  .loop-return[data-on='true'] { stroke-opacity: 1; stroke-width: 5; }
+  .loop-leader { stroke: var(--ink); stroke-opacity: 0.3; stroke-width: 1.5; transition: stroke 400ms, stroke-opacity 400ms; }
+  [data-on='true'] > .loop-leader { stroke: var(--comet-warm); stroke-opacity: 1; }
+  .loop-to-gate { fill: none; stroke: var(--ink); stroke-opacity: 0.3; stroke-width: 1.5; stroke-dasharray: 4 5; transition: stroke 500ms, stroke-opacity 500ms; }
+  .loop-to-gate[data-on='true'] { stroke: var(--pass); stroke-opacity: 1; }
+  .loop-tail { fill: none; stroke-width: 6; stroke-linecap: round; }
+
+  .principle-stage { transition: background-color 400ms; background: radial-gradient(closest-side, color-mix(in srgb, var(--comet-cool) 12%, transparent), transparent); }
+  .principle h3 { transition: color 400ms; }
+  .principle[data-now='true'] h3 { color: var(--accent); }
+}
+
+@media (min-width: 40rem) { .loop-text dl { grid-template-columns: 1fr 1fr; } }
+
+/* Only soft light is behind these panels, and a blur would be worked out again on every frame of what moves in them. */
+.pipe.glass, .glass-still.glass { backdrop-filter: none; }
+
+@media (min-width: 48rem) {
+  .d-text { font-size: 15px; }
+
+  .pipe { display: grid; grid-template: auto auto / repeat(7, minmax(0, 1fr)); padding: 1.75rem 1.25rem 1.25rem; }
+  /* Every stage lies over the whole grid and puts its parts in its own column, so only the parts take the mouse. */
+  .pipe-step { display: grid; grid-area: 1 / 1 / 3 / -1; grid-template: subgrid / subgrid; pointer-events: none; }
+  .pipe-step > * { pointer-events: auto; }
+  .pipe-head { grid-row: 1; grid-column: calc(var(--i) + 1); }
+  .pipe-button { flex-direction: column; height: 100%; justify-content: space-between; padding-inline: 0.25rem; text-align: center; font-size: 0.9375rem; text-wrap: balance; }
+  .pipe-number { display: block; margin-bottom: 0.125rem; }
+  .pipe-run, .pipe-step:last-child[data-state='now'] .pipe-run {
+    grid-row: 1; grid-column: calc(var(--i) + 1); align-self: end; left: 50%; width: 100%; height: var(--tube); margin: 0 0 calc((var(--node) - var(--tube)) / 2);
+    border-inline: 0; border-block: 1.5px solid var(--line);
+  }
+  .pipe-step:last-child .pipe-run { visibility: hidden; }
+  .pipe-run i::before { top: 50%; left: 0; translate: 0 -50%; }
+  .chamber { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr; margin: var(--stub) 0 0; padding: 1.25rem; }
+  @media (max-width: 63.99rem) { .chamber { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 1rem; font-size: 0.9375rem; } }
+  /* The way from the node down into the open stage. */
+  .chamber::before { content: ''; position: absolute; bottom: 100%; left: calc((var(--i) + 0.5) / 7 * 100%); width: var(--tube); height: var(--stub); translate: -50% 0; border-inline: 1.5px solid var(--line); background: color-mix(in srgb, var(--comet-warm) 45%, transparent); }
+  .chamber-scene { grid-row: 1 / 3; align-self: center; padding: 0.75rem; }
+  .chamber-text { min-height: 0; margin: 0.5rem 0.5rem 0 4rem; font-size: clamp(1.0625rem, 0.8rem + 0.6vw, 1.3125rem); }
+  .chamber-team { align-self: center; margin-top: 0.5rem; }
+}
+@media (max-width: 47.99rem) { .file-head::before { inset: 0 auto 0 calc(1.75rem - 1.5px); width: 2px; height: auto; } }
+@media (min-width: 48rem) {
+  .files { --sheet: calc(100% - var(--join)); --join: 2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, calc((100% + 2rem) / 5 - 2rem)); }
+  .file-step { display: block; }
+  .file, .file-name, .file-text { width: calc(100% - var(--join)); }
+  .file-step:nth-child(5) { --sheet: 100%; }
+  .file-step:nth-child(5) > * { width: 100%; }
+  .file-join { position: absolute; top: 0; right: 0; width: var(--join); height: 11.5rem; }
+  .file-thread { overflow: clip visible; top: 1.25rem; bottom: auto; left: 0; right: 0; width: auto; height: 2px; }
+  .file-thread i { z-index: 3; }
+  .file-text { font-size: 0.875rem; }
+  .file-name button { font-size: 1.0625rem; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) { .file-name button { min-height: 3.25rem; } }
+@media (min-width: 64rem) {
+  .d-text { font-size: 13px; }
+  .files { --join: 3rem; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, calc((100% + 3rem) / 5 - 3rem)); }
+  .file-text { font-size: 0.96875rem; }
+  .file-name button { font-size: 1.1875rem; }
+
+  /* --top: where the centre of the ring is. */
+  .loop { --u: 0.8px; --top: 22.5rem; --over: 285; --under: 130; height: 43.5rem; padding: 0; }
+  .loop-back { display: none; }
+  .loop-ring { display: block; position: absolute; left: 50%; top: var(--top); width: calc(600 * var(--u)); height: calc(600 * var(--u)); translate: -50% -50%; overflow: visible; }
+  .loop-stage, .loop-stage:last-child { position: static; padding: 0; }
+  .loop-name { position: absolute; z-index: 1; left: calc(50% + var(--x) * 200 * var(--u)); top: calc(var(--top) + var(--y) * 200 * var(--u)); translate: -50% -50%; }
+  .loop-name button { justify-content: center; width: calc(26px + 80 * var(--u)); height: calc(26px + 80 * var(--u)); margin: 0; border: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); border-radius: 999px; font-size: 1.0625rem; background: var(--sheet-fill); transition: color 400ms, background-color 400ms, border-color 400ms, box-shadow 400ms, scale 400ms; }
+  .loop-name button:focus-visible { border-radius: 999px; }
+  .loop-dot { display: none; }
+  .loop-stage[data-now='true'] button { color: #2a1003; border-color: #ffd9bd; background: radial-gradient(circle at 34% 26%, #ffe9d8, #ffbd8a 52%, #ee9a5c) #ffbd8a; box-shadow: 0 0 46px -6px var(--comet-warm); scale: 1.06; }
+  .loop-text { position: absolute; width: calc(50% - 300 * var(--u)); transition: border-color 400ms; }
+  /* Plan above the ring. The others beside it, each with a spine that the line from its name runs into. */
+  .loop-text-0 { left: 50%; bottom: calc(100% - var(--top) + 300 * var(--u) + 0.5rem); width: calc(560 * var(--u)); translate: -50% 0; text-align: center; }
+  .loop-text:not(.loop-text-0) dl { grid-template-columns: 1fr; }
+  .loop-text-1, .loop-text-2 { right: 0; padding-left: 1.25rem; border-left: 2px solid var(--line); }
+  .loop-text-3, .loop-text-4 { left: 0; padding-right: 1.25rem; border-right: 2px solid var(--line); }
+  .loop-text-1, .loop-text-4 { top: calc(var(--top) - var(--over) * var(--u)); }
+  .loop-text-2, .loop-text-3 { top: calc(var(--top) + var(--under) * var(--u)); }
+  .loop-stage[data-now='true'] .loop-text { border-color: var(--comet-warm); }
+  .gate { position: absolute; left: 50%; top: var(--top); flex-direction: column; gap: 0.25rem; width: max-content; margin: 0; translate: -50% -52%; text-align: center; }
+  .gate-drawing { width: calc(170 * var(--u)); }
+  @media (max-width: 79.99rem) { .gate { translate: -50% -59%; } }
+  .gate-inputs { gap: 0.125rem; text-align: left; }
+
+  .code-joined { grid-template-columns: minmax(0, 1fr) 4.5rem minmax(15rem, 19rem); }
+  .code-joined[data-into='code'] { grid-template-columns: minmax(15rem, 19rem) 4.5rem minmax(0, 1fr); }
+  .joined { display: contents; }
+  .joined-lines { display: block; }
+  .joined-down { display: none; }
+  .code-joined[data-into='code'] > :first-child { order: 3; }
+  .joined-before .joined-lines { order: 2; }
+  .joined-before .joined-file { order: 1; }
+}
+@media (min-width: 80rem) {
+  .pipe { padding-inline: 2rem; }
+  .pipe-button { font-size: 1.0625rem; }
+  .loop { --u: 1px; --top: 25.75rem; --over: 235; --under: 100; height: 45.5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each part of a drawing moves once, at its turn, and stays. A drawing starts again whenever it is shown again. */
+  [data-seen] .flow-scene:not([data-rest]) {
+    .s-show { animation: s-show 500ms ease-out var(--at, 0s) backwards; }
+    .s-pop { transform-box: fill-box; transform-origin: center; animation: s-pop 520ms cubic-bezier(0.2, 1.5, 0.4, 1) var(--at, 0s) backwards; }
+    .s-rise { animation: s-rise 600ms cubic-bezier(0.2, 0.75, 0.3, 1) var(--at, 0s) backwards; }
+    .s-drop { animation: s-drop 600ms cubic-bezier(0.3, 0.7, 0.3, 1) var(--at, 0s) backwards; }
+    .s-draw { stroke-dasharray: 1; animation: s-draw var(--for, 700ms) ease-out var(--at, 0s) backwards; }
+    .s-line { stroke-dasharray: 1; animation: s-draw var(--for, 900ms) ease-in-out var(--at, 0s) backwards; }
+    .s-scan { animation: s-scan 2.8s ease-in-out backwards; }
+    .s-tour { animation: s-tour 4s ease-in-out backwards; }
+    .s-merge { animation: s-merge 900ms ease-in 3.2s backwards; }
+    .s-copy { animation: s-copy 900ms cubic-bezier(0.3, 0.7, 0.2, 1) 400ms backwards; }
+    .s-arc { animation: s-arc 650ms ease-out var(--at, 0s) backwards; }
+    .s-send { animation: s-send var(--for, 900ms) ease-in-out var(--at, 0s) backwards; }
+  }
+  @keyframes s-show { from { opacity: 0; } }
+  @keyframes s-pop { from { opacity: 0; transform: scale(0.3); } }
+  @keyframes s-rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes s-drop { from { opacity: 0; transform: translateY(-46px); } }
+  @keyframes s-draw { from { stroke-dashoffset: 1; opacity: 0; } 2% { opacity: 1; } }
+  @keyframes s-arc { from { stroke-dasharray: 0 3; opacity: 0; } 2% { opacity: 1; } }
+  @keyframes s-send { from { stroke-dashoffset: 0; opacity: 0; } 12%, 88% { opacity: 1; } to { stroke-dashoffset: -100; opacity: 0; } }
+  @keyframes s-scan { from { opacity: 0; transform: translateY(0); } 8%, 90% { opacity: 1; } to { opacity: 0; transform: translateY(216px); } }
+  @keyframes s-tour {
+    from { opacity: 0; transform: translate(20px, 260px); }
+    8%, 20% { opacity: 1; transform: translate(70px, 122px); }
+    29%, 38% { transform: translate(188px, 122px); }
+    48%, 57% { transform: translate(306px, 122px); }
+    67%, 76% { transform: translate(306px, 220px); }
+  }
+  @keyframes s-merge { from { opacity: 0; transform: translateX(-46px); } 30% { opacity: 1; } }
+  @keyframes s-copy { from { opacity: 0; transform: translate(-168px, -56px); } 25% { opacity: 1; } }
+
+  /* One light at a time goes from the repository to what is in it. */
+  .wire-light { animation: wire 14.4s ease-in-out calc(var(--n) * 1.2s) infinite backwards; }
+  @keyframes wire { from { stroke-dashoffset: 0; opacity: 0; } 1%, 9% { opacity: 1; } 10%, to { stroke-dashoffset: -100; opacity: 0; } }
+
+  /* The ID on its way from the test case to the report. */
+  .file-thread i { opacity: 1; animation: thread-down 11s linear infinite; }
+  @keyframes thread-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+  @keyframes thread-across { from { transform: translateX(0); } to { transform: translateX(100%); } }
+  @media (min-width: 48rem) { .file-thread i { animation-name: thread-across; } }
+  .joined-file { animation: s-show 500ms ease-out; }
+
+  .loop-light { transition: transform 1300ms cubic-bezier(0.5, 0, 0.2, 1); }
+  .gate-door { transition: transform 900ms cubic-bezier(0.6, 0, 0.2, 1) 300ms; }
+  .loop-back[data-on='true'] i { opacity: 1; animation: loop-back 3.2s ease-in-out infinite; }
+  @keyframes loop-back { from { transform: translateY(100%); opacity: 0; } 10%, 90% { opacity: 1; } to { transform: translateY(0); opacity: 0; } }
+
+  /* The task on its way to the next stage. */
+  .pipe-step[data-state='now'] .pipe-run i { opacity: 1; animation: run-down 2.4s linear calc(var(--n) * -0.8s) infinite; }
+  @keyframes run-down { from { transform: translateY(-20%); } to { transform: translateY(100%); } }
+  @keyframes run-across { from { transform: translateX(-6%); } to { transform: translateX(100%); } }
+  @media (min-width: 48rem) { .pipe-step[data-state='now'] .pipe-run i { animation-name: run-across; } }
+  .chamber { animation: chamber 520ms cubic-bezier(0.2, 0.75, 0.3, 1); }
+  @keyframes chamber { from { opacity: 0; transform: translateY(-10px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipe-node, .file, .loop-dot, .loop-name button, .tool-marks i { transition-property: color, background-color, border-color; }
+}

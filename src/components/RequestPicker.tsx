@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { agentPhases, agentRequests, type AgentStep } from '../data/ai';
-import { AgentField } from './AgentField';
+import { AgentNetwork } from './AgentNetwork';
 
 const agentsIn = (step: AgentStep) =>
   step.phases ? agentPhases.filter((p) => step.phases!.includes(p.name)).flatMap((p) => p.agents) : step.agents;
@@ -26,8 +26,8 @@ export function RequestPicker() {
           ))}
         </div>
       </fieldset>
-      <div className="relative h-80 sm:h-[26rem] lg:order-last lg:col-span-2 xl:order-none xl:col-span-1 xl:h-auto">
-        <AgentField steps={chosen.steps.map(agentsIn)} />
+      <div className="relative h-96 sm:h-[28rem] lg:order-last lg:col-span-2 xl:order-none xl:col-span-1 xl:h-auto">
+        <AgentNetwork steps={chosen.steps.map(agentsIn)} />
       </div>
       <div aria-live="polite" className="bg-well p-6 sm:p-8 xl:min-h-[41rem]">
         <h3 className="text-2xl font-bold">Agents that start, in order</h3>

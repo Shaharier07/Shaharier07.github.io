@@ -38,22 +38,27 @@ A mistake in a data file, such as a missing field, stops the build and prints th
 | What you want to change | Where |
 | --- | --- |
 | Name, role, headline, intro, email, profile links, page title and description | `src/data/site.ts`. For another GitHub account, change both `github` and `githubUser` |
-| About text | `src/data/about.ts` |
-| Add a job | `src/data/experience.ts`. Add an entry to `jobs`, newest first. Keep `current: true` only on your present job |
-| Add a project | `src/data/projects.ts`. Copy an entry in `projects` and edit it. `slug` becomes the page address: `my-project` gives `/projects/my-project`. Use lowercase letters, numbers and hyphens. The page is created for you. With `illustration: null` and no screenshots the project gets a compact card |
+| About text | `src/data/about.ts`. `craft`, `tools`, `lens` and `words` are what the drawings show. They repeat words of the texts, so change both together |
+| Footer | `src/data/footer.ts` holds the title and the links. `openToOpportunities: false` in `src/data/site.ts` hides "Open to opportunities" |
+| Add a job | `src/data/experience.ts`. Add an entry to `jobs`, newest first. Keep `current: true` only on your present job. The page draws them as a path from the first job to the present one. `sketch` chooses the small drawing, and `projects` links to project pages |
+| Add a project | `src/data/projects.ts`. Copy an entry in `projects` and edit it. `slug` becomes the page address: `my-project` gives `/projects/my-project`. Use lowercase letters, numbers and hyphens. The page is created for you. With `illustration: null` and no screenshots the project shows its text only. `stages` are the steps of its drawing. A link with `button: true` stands out as a button. The order in the file is the order on the page |
+| 6amMart drawing: parts, steps and testing areas | `src/data/marketplace.ts`. The names of the testing areas are also the scope of the project |
 | Add a screenshot | Put the image in `public/images`, then add `{ src: 'images/name.png', alt: 'What the image shows' }` to `screenshots` of the project. Do not start `src` with a slash. The first screenshot replaces the drawing on the project card |
-| Animated cursor | `src/components/Cursor.tsx`. To turn it off, delete `<Cursor />` in `src/layouts/SiteLayout.tsx` |
-| Client engagement section | `src/data/clients.ts` |
-| Education and publications | `src/data/education.ts`. A publication needs its `doi`, which becomes the link |
+| Comet cursor | `src/components/Cursor.tsx` moves the head, `src/utils/comet.ts` draws the tail: `life`, `reach` and `moteCount` at its top set how long the tail is and how many sparks it has. To turn it off, delete `<Cursor />` in `src/layouts/SiteLayout.tsx`. The background light then no longer follows the mouse |
+| Background light | `src/components/Ambient.tsx`. The strength and place of the lights in each section are in `src/styles/index.css`, under `data-mood` |
+| Cards of the agent network | `src/data/agents.ts`. Names must match `agentPhases` in `src/data/ai.ts`. The texts come from the agent files in the QA-agent-skills repository. There are no figures on purpose: add only results you can show |
+| Coloured words | `src/components/Highlight.tsx` colours the words you name. The words of the headline are in `headlineWords` in `src/data/site.ts` |
+| Client engagement section | `src/data/clients.ts`. `stages` are the stops on the bridge, each with the number of `items` that belong to it. If you add or remove an item, change that number too |
+| Education and publications | `src/data/education.ts`. A publication needs its `doi`, which becomes the link. The drawing takes its years from the first degree and the first publication |
 | Describe a GitHub repository | `src/data/repositories.ts`. Add the exact repository name with an `about` text. `testing: true` puts it in the "Testing work" list. The order in the file is the order on the page |
-| Skills | `src/data/skills.ts`. Names in `skillEvidence` must match the names in `skillGroups` exactly |
+| Skills | `src/data/skills.ts`. Names in `skillEvidence` must match the names in `skillGroups` exactly. The places of the stars are in `src/components/constellations/sky.ts`. If a group does not fit its places there, all groups are drawn as simple lists |
 | AI testing section | `src/data/ai.ts`. `agentRequests` holds the example requests and the agents each one starts. The workflow, skills and planned items are in the same file |
 | Leadership section | `src/data/leadership.ts` |
-| Automation section and code samples | `src/data/automation.ts` |
+| Automation section and code samples | `src/data/automation.ts`. `skillSteps` says at which of the five files each skill is used, `stepCode` joins the files to the code samples |
 | Menu labels and menu order | `src/data/navigation.ts`. Do not change the `id` values |
 | Order of the sections on the home page | `src/pages/HomePage.tsx`. Keep the menu in the same order |
 | Section headings and the line under them | The matching file in `src/sections` |
-| Colours | The top of `src/styles/index.css` |
+| Colours | The top of `src/styles/index.css`. `--type-cool`, `--type-mid` and `--type-warm` colour headings and key words, `--comet-…` the cursor, `--light-…` and `--spot…` the background light |
 
 Two numbers appear in several places. For your experience, search the `src` folder for `4 years`. The number of AI agents is counted from `agentPhases` in `src/data/ai.ts`, so change it only there.
 

@@ -1,0 +1,181 @@
+/* The start of the site: the line of facts in the hero, the optical bench in "About me" and the climb in "Professional experience". */
+@layer components {
+  /* A small ball of glass, lit cool from above and warm from below, like the coordinator of the agent network. */
+  .optic {
+    --glass-body: color-mix(in srgb, var(--paper) 90%, var(--comet-cool));
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 999px;
+    color: var(--accent);
+    background:
+      radial-gradient(70% 42% at 40% 12%, rgb(255 255 255 / 0.34), transparent),
+      radial-gradient(64% 46% at 66% 96%, color-mix(in srgb, var(--comet-warm) 46%, transparent), transparent),
+      radial-gradient(closest-side, var(--glass-body) 58%, color-mix(in srgb, var(--paper) 58%, var(--comet-cool)));
+  }
+  .optic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(from -126deg, #fff, #9fd4ff 16%, #c9b8ff 34%, #ffb07a 50%, #ffe0b8 62%, #8fe0d8 80%, #fff);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  /* The light around it, with a hole for the glass itself. It only fades, so it costs nothing. */
+  .optic::after {
+    content: '';
+    position: absolute;
+    inset: -60%;
+    z-index: -1;
+    background: radial-gradient(closest-side, transparent 44%, color-mix(in srgb, var(--comet-warm) 58%, transparent) 45%, color-mix(in srgb, var(--comet-warm) 18%, transparent) 68%, transparent);
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+  .symbol { width: 58%; height: 58%; overflow: visible; }
+  .sym-warm { color: var(--warm); stroke: var(--warm); }
+  .sym-turn, .sym-layer { transform-origin: 16px 16px; }
+
+  .fact .optic { transition: scale 300ms; }
+  .fact:is(:hover, :focus-visible, :active) .optic { scale: 1.12; }
+  .fact:is(:hover, :focus-visible, :active) .optic::after { opacity: 1; }
+  .fact:focus-visible { outline-offset: 8px; border-radius: 1.5rem; }
+
+  .bench { height: 17rem; grid-template-columns: auto 2.75rem 1fr; column-gap: clamp(0.75rem, 5vw, 2.5rem); }
+  .bench-lens { position: relative; height: 100%; }
+  .bench-caption { position: absolute; bottom: calc(100% + 0.6rem); left: 50%; translate: -50%; white-space: nowrap; font-size: 0.875rem; color: var(--muted); }
+  .bench-core { width: 4rem; height: 4rem; }
+  .bench-core::after { opacity: 0.8; }
+  .bench-symbol { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 500ms; }
+  .bench-symbol[data-on='true'] { opacity: 1; }
+  .bench-orbit { display: none; }
+  .bench-tools { position: absolute; inset: 0; }
+  /* The chip is moved back by the same part of its own width, so it never leaves the box. */
+  .bench-tools > li { position: absolute; left: var(--left); top: var(--top); translate: calc(var(--left) * -1) -50%; font-size: 0.8125rem; font-weight: 600; }
+  .bench-tools > li:nth-child(1) { --left: 40%; --top: 5%; }
+  .bench-tools > li:nth-child(2) { --left: 100%; --top: 21%; }
+  .bench-tools > li:nth-child(3) { --left: 90%; --top: 72%; }
+  .bench-tools > li:nth-child(4) { --left: 8%; --top: 84%; }
+  .bench-tools > li:nth-child(5) { --left: 100%; --top: 96%; }
+  .bench-tools span { padding: 0.2rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--paper) 78%, transparent); }
+  .bench-words { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 350ms, visibility 350ms; }
+  .bench-words[data-on='true'] { opacity: 1; visibility: visible; }
+  .topic-bead { opacity: 0.55; transition: opacity 300ms, scale 300ms, background 300ms; }
+  .topic[data-on='true'] .topic-bead {
+    scale: 1.25;
+    opacity: 1;
+    background: radial-gradient(circle at 34% 28%, #ffffff, #ffbd8a 38%, #a5521d 100%);
+    box-shadow: 0 0 18px rgb(255 160 96 / 0.6);
+  }
+
+  @media (width >= 48rem) {
+    .bench { height: 26rem; grid-template-columns: auto 5rem 1fr 11rem; }
+    .bench-core { width: 5.5rem; height: 5.5rem; }
+    .bench-focus { --r: 6.4rem; }
+    .bench-orbit {
+      position: absolute;
+      display: block;
+      width: calc(var(--r) * 2);
+      height: calc(var(--r) * 2);
+      padding: 1px;
+      border-radius: 999px;
+      background: conic-gradient(var(--comet-cool), transparent 24%, var(--comet-warm) 50%, transparent 76%, var(--comet-cool));
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      opacity: 0.7;
+    }
+    /* Above and below the core. The light needs the way from left to right. */
+    .bench-tools > li { left: calc(50% + sin(var(--turn)) * var(--r)); top: calc(50% - cos(var(--turn)) * var(--r)); translate: -50% -50%; font-size: 0.875rem; }
+    .bench-tools > li:nth-child(1) { --turn: -52deg; }
+    .bench-tools > li:nth-child(2) { --turn: 0deg; }
+    .bench-tools > li:nth-child(3) { --turn: 52deg; }
+    .bench-tools > li:nth-child(4) { --turn: 215deg; }
+    .bench-tools > li:nth-child(5) { --turn: 145deg; }
+  }
+  @media (width >= 64rem) {
+    .bench { grid-template-columns: auto 6.5rem 1fr clamp(12rem, 26vw, 21rem); column-gap: clamp(2rem, 7vw, 6rem); }
+    .bench-core { width: 6rem; height: 6rem; }
+    .bench-focus { --r: 9rem; }
+  }
+
+  /* On small screens the line runs down the left side and drifts a little to the right with every job. */
+  .ascent { view-timeline: --ascent block; }
+  .ascent-step { position: relative; display: grid; gap: 1.25rem; padding: 0 0 3.5rem 4.25rem; }
+  .ascent-step:last-child { padding-bottom: 0; }
+  .ascent-stop { position: absolute; top: 0; left: calc(var(--i) * 0.35rem - 0.6rem); display: grid; place-items: center; width: 3rem; height: 3rem; }
+  .ascent-stop > * { grid-area: 1 / 1; }
+  /* One ring more with every job. */
+  .ascent-ring { --size: calc(1.5rem + var(--ring) * 0.55rem); width: var(--size); height: var(--size); border: 1px solid var(--comet-cool); border-radius: 999px; opacity: calc(0.75 - var(--ring) * 0.15); transition: border-color 300ms, scale 400ms; }
+  .ascent-step[data-on='true'] .ascent-ring { border-color: var(--comet-warm); }
+  .ascent-ghost, .ascent-line, .ascent-tip { fill: none; stroke-linecap: round; }
+  .ascent-ghost { stroke: var(--line); stroke-width: 1.5; }
+  .ascent-line { stroke-width: 2.5; }
+  .ascent-lights .flow-line { display: none; }
+  .ascent-tip { display: none; stroke: var(--comet-core); stroke-width: 7; }
+
+  .sketch { width: 10rem; overflow: visible; color: var(--accent); opacity: 0.7; transition: opacity 300ms; }
+  .sketch-body { fill: color-mix(in srgb, var(--paper) 86%, var(--comet-cool)); }
+  .sketch-lit { stroke: var(--comet-warm); stroke-width: 2; opacity: 0; }
+  .sketch-link { stroke: var(--comet-warm); stroke-dasharray: 1; }
+  .ascent-step[data-on='true'] .sketch { opacity: 1; }
+  .ascent-step ul { transition: color 300ms; }
+  .ascent-step[data-on='false'] ul { color: var(--muted); }
+
+  @media (width >= 48rem) and (width < 64rem) {
+    .ascent-step { grid-template-columns: 15rem 1fr; gap: 2.5rem; padding-left: 5rem; }
+  }
+  /* On wide screens it climbs. The heading leaves room for the last job beside it. */
+  @media (width >= 64rem) {
+    .ascent { --rise: 6.5rem; margin-top: -5rem; }
+    .ascent-steps { display: grid; grid-template-columns: var(--columns); column-gap: 2.25rem; }
+    .ascent-step { align-content: start; padding: 4.25rem 0 0; margin-top: calc((var(--steps) - 1 - var(--i)) * var(--rise)); }
+    .ascent-stop { left: -1rem; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bench-out { animation: appear 700ms ease-out; }
+  .bench-orbit { animation: sym-turn 26s linear infinite; }
+  .bench-words[data-on='true'] li { animation: bench-word 600ms cubic-bezier(0.2, 0.75, 0.3, 1) calc(var(--i) * 90ms) backwards; }
+  @keyframes bench-word { from { opacity: 0; translate: -18px 0; } }
+
+  .fact-way { animation: appear 320ms ease-out; }
+  .fact:is(:hover, :focus-visible) {
+    & .sym-turn { animation: sym-turn 5s linear infinite; }
+    & .sym-ring, & .sym-lines { animation: sym-ring 900ms ease-out calc(var(--i, 0) * 130ms) backwards; }
+    & .sym-layer { animation: sym-layer 700ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i) * 110ms) backwards; }
+    & .sym-follow { animation: appear 400ms ease-out calc(350ms + var(--i) * 140ms) backwards; }
+  }
+  @keyframes sym-turn { to { rotate: 1turn; } }
+  @keyframes sym-ring { from { stroke-dasharray: 0 1; } }
+  @keyframes sym-layer { from { opacity: 0; translate: 0 -9px; } }
+
+  /* The line follows the scroll, with a light at its tip. Browsers without scroll timelines draw it once, when it is first seen. */
+  [data-seen] .ascent-line { stroke-dasharray: 1; animation: draw 2600ms ease-in-out backwards; }
+  @supports (animation-timeline: view()) {
+    /* The tip stays at 70% of the height of the screen. */
+    .ascent { --from: 30vh; --to: calc(30vh + var(--length, 100%)); }
+    .ascent .ascent-line, .ascent .ascent-tip { display: block; animation: ascent-line linear both; animation-timeline: --ascent; animation-range: cover var(--from) cover var(--to); }
+    .ascent .ascent-tip { stroke-dasharray: 0.0001 2; animation-name: ascent-tip; }
+    .ascent .ascent-stop { --there: calc(var(--from) + var(--at) * (var(--to) - var(--from))); animation: ascent-stop linear both; animation-timeline: --ascent; animation-range: cover calc(var(--there) - 3vh) cover calc(var(--there) + 1vh); }
+    @media (width >= 64rem) {
+      /* Finished when a menu link has brought the section to the top. */
+      .ascent { --from: 24vh; --to: max(100vh - 19rem, 40vh); }
+      .ascent-lights { animation: appear linear both; animation-timeline: --ascent; animation-range: cover calc(var(--to) - 6vh) cover var(--to); }
+    }
+  }
+  @keyframes ascent-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes ascent-stop { from { opacity: 0.3; scale: 0.6; } }
+  @keyframes ascent-tip { from { stroke-dashoffset: 0; } 97% { opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+
+  .ascent-step[data-on='true'] {
+    & .ascent-ring { animation: ascent-ring 2.8s ease-in-out calc(var(--ring) * 200ms) infinite alternate; }
+    & .sketch-lit { animation: sketch-lit 4.2s ease-in-out calc(var(--i) * 1.4s) infinite; }
+    & .sketch-link { animation: sketch-link 4.2s ease-in-out calc(var(--i) * 200ms) infinite; }
+    & .sketch-piece { animation: sketch-piece 4.2s cubic-bezier(0.3, 0.8, 0.3, 1) infinite; }
+  }
+  @keyframes ascent-ring { to { scale: 1.14; } }
+  @keyframes sketch-lit { 12%, 26% { opacity: 1; } 42%, to { opacity: 0; } }
+  @keyframes sketch-link { from { stroke-dashoffset: 1; } 34%, to { stroke-dashoffset: 0; } }
+  @keyframes sketch-piece { from { translate: -58px -4px; opacity: 0; } 12% { opacity: 1; } 40%, to { translate: 0 0; opacity: 1; } }
+}

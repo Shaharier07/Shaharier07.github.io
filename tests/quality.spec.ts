@@ -1,8 +1,8 @@
 import { site } from '../src/data/site.ts';
 import { expect, openIn, pages, test, themes } from './helpers.ts';
 
-/** Glass is see-through. These are the least favourable colours the page's lights can put behind it, taken from screenshots. */
-const behindGlass = { dark: '#26343f', light: '#c9d3de' };
+/** Glass is see-through. These are the least favourable colours the page's lights can put behind it with the mouse on it, taken from screenshots. */
+const behindGlass = { dark: '#233a53', light: '#abcbe9' };
 
 for (const theme of themes) {
   for (const path of pages) {

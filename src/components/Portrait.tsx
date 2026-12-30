@@ -7,9 +7,10 @@ import { AgentField } from './AgentField';
 export const Portrait = () => (
   <figure className="relative mx-auto w-full max-w-92 max-lg:order-first sm:max-w-104 lg:w-[min(32rem,43vw)] lg:max-w-none">
     <div aria-hidden="true" className="portrait-light" />
-    <div className="portrait-orbit"><AgentField around /></div>
+    {/* The lights of the agents fade out before the drawing ends. */}
+    <div className="portrait-orbit [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent_2%,#000_15%,#000_89%,transparent),linear-gradient(to_top,transparent,#000_11%,#000_92%,transparent)]"><AgentField around /></div>
     <div className="glass portrait-frame rounded-[2.5rem] p-2.5 sm:p-3">
-      <div className="relative aspect-4/5 overflow-hidden rounded-[1.9rem]">
+      <div className="@container relative aspect-4/5 overflow-hidden rounded-[1.9rem]">
         {site.photo ? (
           <img
             src={asset(site.photo)}
@@ -27,8 +28,8 @@ export const Portrait = () => (
             {site.showPlaceholders && <span className="text-muted">Add your photo in src/data/site.ts</span>}
           </div>
         )}
-        <figcaption className="glass glass-bar absolute inset-x-3 bottom-3 rounded-3xl px-4 py-3 min-[360px]:px-5 sm:inset-x-4 sm:bottom-4 sm:px-6 sm:py-4">
-          <p className="text-base leading-tight font-bold whitespace-nowrap font-stretch-semi-expanded min-[360px]:text-xl sm:text-2xl">{site.name}</p>
+        <figcaption className="glass glass-bar absolute inset-x-3 bottom-3 rounded-3xl px-4 py-3 @[18.5rem]:px-5 @[23rem]:inset-x-4 @[23rem]:bottom-4 @[23rem]:px-6 @[23rem]:py-4">
+          <p className="text-base leading-tight font-bold whitespace-nowrap font-stretch-semi-expanded @[18.5rem]:text-xl @[23rem]:text-2xl">{site.name}</p>
           <p className="mt-0.5 text-muted">{site.role}{site.company && ` at ${site.company}`}</p>
         </figcaption>
       </div>

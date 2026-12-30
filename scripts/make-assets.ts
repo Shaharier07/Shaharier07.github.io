@@ -17,6 +17,7 @@ const e = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;'
 const list = (items: string[]) => `<ul>${items.map((i) => `<li>${e(i)}</li>`).join('')}</ul>`;
 const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
 
+// A link that stands out as a button leads to a live system, not to something to read, so the resume leaves it out.
 const resume = `<!doctype html><html lang="en"><head><title>${e(site.name)}, ${e(site.role)}</title><style>${fontFace}
 @page{size:A4;margin:14mm 16mm}*{box-sizing:border-box;margin:0}body{font:10.2pt/1.45 Archivo,sans-serif;word-spacing:.08em;color:#0a0e13}
 h1{font-size:24pt;font-stretch:112%;line-height:1.1}h2{font-size:12.5pt;font-stretch:112%;color:#0a4a80;border-bottom:1.2pt solid #0a4a80;margin:13pt 0 6pt;padding-bottom:2pt;break-after:avoid}
@@ -30,7 +31,7 @@ h3{font-size:10.8pt;break-after:avoid}ul{padding-left:12pt}li{margin:1.5pt 0}a{c
 <h2>Education</h2>${education.map((d) => `<div class="item"><h3>${e(d.degree)}</h3><p class="quiet">${e(`${d.school}, ${d.dates}`)}</p></div>`).join('')}
 <h2>Publication</h2>${publications.map((p) => `<div class="item"><h3>${e(p.title)}</h3><p class="quiet">${e(`${p.role}. ${p.venue}, ${p.year}.`)} <a href="https://doi.org/${p.doi}">doi.org/${p.doi}</a></p></div>`).join('')}
 <h2>Skills</h2><dl>${skillGroups.map((g) => `<dt>${e(g.name)}</dt><dd>${e(g.skills.join(', '))}</dd>`).join('')}</dl>
-<h2>Projects</h2>${projects.map((p) => `<div class="item"><h3>${e(p.title)}${p.status || p.period ? ` <span class="quiet" style="font-weight:400">(${e([p.status, p.period].filter(Boolean).join(', '))})</span>` : ''}</h3><p>${e(p.summary)}</p><p class="quiet">${[e(p.technologies.join(', ')), ...p.links.map((r) => `<a href="${r.href}">${short(r.href).replace(/\/$/, '')}</a>`)].filter(Boolean).join(', ')}</p></div>`).join('')}
+<h2>Projects</h2>${projects.map((p) => `<div class="item"><h3>${e(p.title)}${p.status || p.period ? ` <span class="quiet" style="font-weight:400">(${e([p.status, p.period].filter(Boolean).join(', '))})</span>` : ''}</h3><p>${e(p.summary)}</p><p class="quiet">${[e(p.technologies.join(', ')), ...p.links.filter((r) => !r.button).map((r) => `<a href="${r.href}">${short(r.href).replace(/\/$/, '')}</a>`)].filter(Boolean).join(', ')}</p></div>`).join('')}
 </body></html>`;
 
 const preview = `<!doctype html><style>${fontFace}*{margin:0}body{width:1200px;height:630px;background:radial-gradient(760px 560px at 92% 0%,rgb(74 128 184/.55),transparent 70%),radial-gradient(700px 480px at 0% 110%,rgb(196 112 58/.42),transparent 70%),#000;color:#f6f8fb;font-family:Archivo;padding:72px 76px;box-sizing:border-box;display:flex;flex-direction:column}

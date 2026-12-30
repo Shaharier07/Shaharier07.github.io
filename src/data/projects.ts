@@ -1,6 +1,11 @@
-import { agentCount } from './ai.ts';
+import { agentCount, agentPhases } from './ai.ts';
+import { apiRequests } from './apiRequests.ts';
+import { automationSteps } from './automation.ts';
+import { testingAreas } from './marketplace.ts';
 
 export type ProjectStatus = 'Completed' | 'Ongoing' | 'Planned';
+
+export type ProjectStage = { name: string; text: string; scope?: string[] };
 
 export type Project = {
   /** Used in the page address: /projects/<slug> */
@@ -16,16 +21,42 @@ export type Project = {
   scopeTitle?: string;
   scope: string[];
   technologies: string[];
-  /** Repositories and product pages. */
-  links: { label: string; href: string }[];
+  /** Repositories and product pages. With `button`, a link stands out as a button beside "Project details". */
+  links: { label: string; href: string; button?: boolean }[];
   /** Put images in public/images. The first one replaces the built-in illustration on the card. */
   screenshots: { src: string; alt: string }[];
-  /** The drawing beside the text. With null, the project gets a compact card. */
-  illustration: 'conditions' | 'layers' | 'requests' | 'agents' | null;
-  /** The small drawing on a compact card. */
-  scene?: 'marketplace' | 'customization' | 'pos';
+  /** The animated drawing of the project, one of the names in src/components/projects/scenes.ts. With null, the project shows its text only. */
+  illustration: 'marketplace' | 'agents' | 'layers' | 'customization' | 'pos' | 'requests' | null;
+  /** The parts of the drawing, in the order of its story. A visitor can choose one, which also lights the `scope` items that belong to it. The marketplace has its own in marketplace.ts. */
+  stages?: ProjectStage[];
   /** Extra sections for the project page. */
-  details: { title: string; text?: string; items?: string[] }[];
+  details: { title: string; text?: string; items?: string[]; drawing?: 'conditions' }[];
+};
+
+/** Skills in the QA-agent-skills repository. */
+export const skillCount = 26;
+
+const phaseScope: Record<string, string[]> = {
+  Strategy: ['AI QA Agents', 'Reusable QA Skills'],
+  'Functional execution': ['AI-Assisted Testing', 'MCP Integration'],
+  'Specialist testing': ['AI-Assisted Testing', 'MCP Integration'],
+  'Evidence validation': ['Screenshot Annotation'],
+  'Defect triage': ['Issue Analysis'],
+  'Regression and retesting': ['Persistent Testing History'],
+};
+const runStage = {
+  name: 'Test run',
+  text: 'One command runs the regression across web, mobile and API.',
+  scope: ['Regression Automation'],
+};
+const stepScope = [['Automation Architecture'], ['Automation Architecture'], ['Reusable Test Scripts'], ['Reusable Test Scripts'], ['Test Reporting']];
+const frameworkSteps = automationSteps.map((s, i) => ({ ...s, scope: stepScope[i] }));
+const methodText: Record<string, string> = {
+  POST: 'Creates a new record.',
+  GET: 'Reads what is stored and changes nothing.',
+  PUT: 'Replaces the whole record.',
+  PATCH: 'Changes only a part of the record.',
+  DELETE: 'Removes the record.',
 };
 
 export const projects: Project[] = [
@@ -45,12 +76,13 @@ export const projects: Project[] = [
     links: [{ label: 'QA-agent-skills', href: 'https://github.com/Shaharier07/QA-agent-skills' }],
     screenshots: [],
     illustration: 'agents',
+    stages: agentPhases.map((p) => ({ name: p.name, text: p.agents.join(', '), scope: phaseScope[p.name] ?? ['AI QA Agents'] })),
     details: [
       {
         title: 'What is in the repository',
         items: [
           `${agentCount} agents: one coordinator and ${agentCount - 1} specialists, grouped by testing phase`,
-          '26 reusable skills, many shared between agents',
+          `${skillCount} reusable skills, many shared between agents`,
           'Quality gates that decide when a bug, a pass or a release counts as confirmed',
           'Agents that use the MCP tools connected to the session, such as a browser',
           'A validator that checks the agents and skills fit together',
@@ -70,6 +102,29 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: '6ammart',
+    title: '6amMart, Multi-Vendor Marketplace',
+    status: null,
+    period: '6amTech, from Sep 2022',
+    summary:
+      'A multi-vendor eBusiness solution that supports many kinds of business and their delivery services from one platform.',
+    role: 'Quality assurance and testing',
+    scope: testingAreas.map((a) => a.name),
+    technologies: ['Laravel', 'Flutter'],
+    links: [
+      { label: 'Explore Admin Panel', href: 'https://6ammart-admin.6amtech.com/login/admin', button: true },
+      { label: 'Product page', href: 'https://6ammart.app/' },
+    ],
+    screenshots: [],
+    illustration: 'marketplace',
+    details: [
+      {
+        title: 'My work on it',
+        text: 'I first tested the admin panel, store panel and mobile apps as a Jr. SQA Engineer. As an SQA Engineer I went on to check customized versions built for clients.',
+      },
+    ],
+  },
+  {
     slug: 'playwright-automation-framework',
     title: 'Playwright Automation Framework',
     status: 'Ongoing',
@@ -78,10 +133,11 @@ export const projects: Project[] = [
     role: 'Framework design and development',
     scopeTitle: 'Framework scope',
     scope: ['Automation Architecture', 'Reusable Test Scripts', 'Regression Automation', 'Test Reporting'],
-    technologies: ['Playwright', 'TypeScript', 'JavaScript', 'Cucumber', 'Appium', 'Karate', 'Allure'],
+    technologies: ['Playwright', 'TypeScript', 'Cucumber', 'Appium', 'Karate', 'Allure'],
     links: [{ label: 'Automation-Framework', href: 'https://github.com/Shaharier07/Automation-Framework' }],
     screenshots: [],
     illustration: 'layers',
+    stages: [...frameworkSteps.slice(0, -1), runStage, ...frameworkSteps.slice(-1)],
     details: [
       {
         title: 'What is in the repository',
@@ -101,55 +157,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: 'stackfood',
-    title: 'StackFood, Food Delivery System',
-    status: null,
-    period: '6amTech, from Sep 2022',
-    summary:
-      'A food delivery solution that connects restaurants and customers with real-time tracking. I tested its panels, React website and mobile apps in light and dark mode, in several languages and in both reading directions.',
-    role: 'Quality assurance and testing',
-    scope: [
-      'Admin Panel Testing', 'Restaurant Panel Testing', 'Mobile App Testing', 'Settings Synchronization',
-      'React UI Validation', 'Functional Testing', 'Responsive Testing', 'RTL Testing', 'Dark Mode',
-      'Multi-language Testing',
-    ],
-    technologies: ['Laravel', 'Flutter', 'React'],
-    links: [{ label: 'Product page', href: 'https://stackfood.app/' }],
-    screenshots: [],
-    illustration: 'conditions',
-    details: [
-      {
-        title: 'Why the panels are tested together',
-        text: 'A setting changed in the admin panel has to take effect in the restaurant panel, on the website and in the apps. Settings synchronization checks that all of them agree.',
-      },
-      {
-        title: 'Why one screen is tested many times',
-        text: 'A layout that works in English and light mode can still break in Arabic, in dark mode or on a phone. Each combination is a separate condition to test.',
-      },
-    ],
-  },
-  {
-    slug: '6ammart',
-    title: '6amMart, Multi-Vendor Marketplace',
-    status: null,
-    period: '6amTech, from Sep 2022',
-    summary:
-      'A multi-vendor eBusiness solution that supports many kinds of business and their delivery services from one platform.',
-    role: 'Quality assurance and testing',
-    scope: ['Admin Panel Testing', 'Store Panel Testing', 'Mobile App Testing'],
-    technologies: ['Laravel', 'Flutter'],
-    links: [{ label: 'Product page', href: 'https://6ammart.app/' }],
-    screenshots: [],
-    illustration: null,
-    scene: 'marketplace',
-    details: [
-      {
-        title: 'My work on it',
-        text: 'I first tested the admin panel, store panel and mobile apps as a Jr. SQA Engineer. As an SQA Engineer I went on to check customized versions built for clients.',
-      },
-    ],
-  },
-  {
     slug: 'client-customization',
     title: 'Client Customization: 6amMart, Demandium and 6Valley',
     status: null,
@@ -164,8 +171,14 @@ export const projects: Project[] = [
       { label: '6Valley', href: 'https://6valley.app/' },
     ],
     screenshots: [],
-    illustration: null,
-    scene: 'customization',
+    illustration: 'customization',
+    stages: [
+      { name: 'Requirement', text: 'What the client asks for is reviewed first.', scope: ['Client Requirement Review'] },
+      { name: 'Custom feature', text: 'The new part is checked against what the client asked for.', scope: ['Custom Feature Validation'] },
+      { name: 'Integration', text: 'It also has to work with everything around it, on every platform.', scope: ['Integration Testing', 'Cross-platform Testing'] },
+      { name: 'Client feedback', text: 'Issues go round again with the client until the product meets the quality standards.', scope: ['Custom Feature Validation', 'Integration Testing'] },
+      { name: 'Delivery', text: 'Only then is the customized product delivered.' },
+    ],
     details: [
       {
         title: 'My work on it',
@@ -190,8 +203,13 @@ export const projects: Project[] = [
     technologies: ['Laravel', 'Flutter'],
     links: [{ label: 'Product page', href: 'https://6amtech.com/6pos/' }],
     screenshots: [],
-    illustration: null,
-    scene: 'pos',
+    illustration: 'pos',
+    stages: [
+      { name: 'Scan', text: 'An item is scanned and joins the sale.' },
+      { name: 'Pay', text: 'The customer pays the total.' },
+      { name: 'Receipt', text: 'The till prints the receipt.' },
+      { name: 'Stock', text: 'The item leaves the stock. Admin panel and mobile app should say the same.', scope: ['Admin Panel Testing', 'Mobile App Testing'] },
+    ],
     details: [
       { title: 'My work on it', text: 'I tested the admin panel and the mobile app during my three months as a Trainee SQA Engineer.' },
     ],
@@ -211,6 +229,13 @@ export const projects: Project[] = [
     ],
     screenshots: [],
     illustration: 'requests',
+    stages: apiRequests.map((r) => ({
+      name: r.name,
+      text: r.name === 'Authentication' ? 'Proves who is asking before a record can be changed.'
+        : r.name === 'Create booking' ? `${methodText.POST} The test checks the status code and the returned name.`
+          : methodText[r.method],
+      scope: r.name === 'Create booking' ? ['REST API Testing', 'Request and Response Validation'] : ['REST API Testing'],
+    })),
     details: [
       {
         title: 'Booking API',
@@ -221,6 +246,35 @@ export const projects: Project[] = [
         text: 'Four requests create a student, read the list, update a record and read one student back.',
       },
       { title: 'Reports', text: 'Both repositories include the Postman environment and the HTML reports from their Newman runs.' },
+    ],
+  },
+  {
+    slug: 'stackfood',
+    title: 'StackFood, Food Delivery System',
+    status: null,
+    period: '6amTech, from Sep 2022',
+    summary:
+      'A food delivery solution that connects restaurants and customers with real-time tracking. I tested its panels, React website and mobile apps in light and dark mode, in several languages and in both reading directions.',
+    role: 'Quality assurance and testing',
+    scope: [
+      'Admin Panel Testing', 'Restaurant Panel Testing', 'Mobile App Testing', 'Settings Synchronization',
+      'React UI Validation', 'Functional Testing', 'Responsive Testing', 'RTL Testing', 'Dark Mode',
+      'Multi-language Testing',
+    ],
+    technologies: ['Laravel', 'Flutter', 'React'],
+    links: [{ label: 'Product page', href: 'https://stackfood.app/' }],
+    screenshots: [],
+    illustration: null,
+    details: [
+      {
+        title: 'Why the panels are tested together',
+        text: 'A setting changed in the admin panel has to take effect in the restaurant panel, on the website and in the apps. Settings synchronization checks that all of them agree.',
+      },
+      {
+        title: 'Why one screen is tested many times',
+        text: 'A layout that works in English and light mode can still break in Arabic, in dark mode or on a phone. Each combination is a separate condition to test.',
+        drawing: 'conditions',
+      },
     ],
   },
 ];

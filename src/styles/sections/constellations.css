@@ -1,0 +1,241 @@
+/* Two views of space that should never look alike: the skills are a still star chart, the repositories a system that turns. */
+@layer components {
+  /* ---- Skills: src/components/constellations/SkyMap.tsx ---- */
+  .sky { container-type: inline-size; overflow: clip; padding: 1.5rem 1.25rem 0; }
+  .sky-chart { display: none; }
+  .sky-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 2.25rem; }
+
+  /* Phones, and all screens used with a finger: constellations as lists, with the names behind their stars and a full row for each. */
+  .constellation-title { font-size: 1.25rem; font-weight: 700; }
+  @media (hover: hover) { .constellation-title button:hover, .star button:hover { color: var(--accent); } }
+  .constellation-title button { min-height: 2.75rem; padding-top: 0.625rem; font: inherit; font-stretch: inherit; text-align: inherit; line-height: 1.2; transition: color 250ms; }
+  .constellation-links { font-size: 0.9375rem; color: var(--muted); }
+  .constellation ul { position: relative; margin-top: 0.25rem; }
+  .sky-chain { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+  .star { --tone: var(--comet-cool); --name: var(--ink); }
+  .star button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-left: calc(var(--in) + 1rem);
+    text-align: left;
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--name);
+    transition: color 250ms;
+  }
+  .star button > span { padding: 0.125rem 0.375rem; }
+  /* The star: a small point, and four rays of light when it is lit. All of them have the same size. */
+  .star button::before, .star button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: var(--in);
+    width: 1.75rem;
+    height: 1.75rem;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+  .star button::before {
+    z-index: 1;
+    background:
+      radial-gradient(circle, var(--core, var(--ink)) 0 2.6px, transparent 3.4px),
+      radial-gradient(closest-side, color-mix(in srgb, var(--ink) 26%, transparent), transparent 62%);
+  }
+  .star button::after {
+    background: var(--tone);
+    clip-path: polygon(50% 0, 55.500% 44.500%, 100% 50%, 55.500% 55.500%, 50% 100%, 44.500% 55.500%, 0 50%, 44.500% 44.500%);
+    opacity: 0;
+    scale: 0.3;
+    transition: opacity 300ms, scale 420ms cubic-bezier(0.2, 0.8, 0.3, 1.3);
+  }
+  .sky[data-busy] .star:not([data-marked], [data-on], [data-joins]) { --name: var(--muted); }
+  .star[data-marked] { --tone: var(--comet-warm); --name: var(--warm); }
+  .sky .star[data-joins], .sky .constellation[data-state='chosen'] .star { --name: var(--accent); }
+  .star[data-on] button > span { text-decoration: underline 2px color-mix(in srgb, var(--tone) 80%, transparent); text-underline-offset: 0.3em; }
+  .star:is([data-marked], [data-on], [data-joins]), .constellation[data-state='chosen'] .star { --core: #fff; }
+  .star:is([data-marked], [data-on], [data-joins]) button::after, .constellation[data-state='chosen'] .star button::after { opacity: 1; scale: 1; }
+  .constellation[data-state] .constellation-title button { color: var(--accent); }
+
+  .sky-net { fill: none; stroke: var(--ink); stroke-opacity: 0.075; }
+  .sky-lines { fill: none; stroke: var(--ink); stroke-opacity: 0.3; stroke-width: 1.2; transition: stroke 300ms, stroke-opacity 300ms; }
+  .sky-lines[data-on] { stroke: var(--comet-cool); stroke-opacity: 0.95; stroke-width: 1.8; }
+  .sky-bridge { fill: none; stroke: var(--accent); stroke-opacity: 0.38; stroke-width: 1.2; stroke-dasharray: 1.5 7; stroke-linecap: round; transition: stroke-opacity 300ms; }
+  .sky-bridge[data-on] { stroke: var(--comet-cool); stroke-opacity: 1; stroke-width: 2; }
+  .sky-path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sky-path-glow { stroke-width: 9; stroke-opacity: 0.14; }
+
+  .sky-readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    margin: 1.75rem -1.25rem 0;
+    border-top: 1px solid var(--line);
+    align-content: center;
+    padding: 0.875rem 1.25rem;
+    min-height: 5.25rem;
+  }
+  /* The answer to a tap stays in sight at the lower edge, however long the list of constellations is. */
+  @media (width < 48rem), (pointer: coarse) {
+    .sky-readout[data-pinned] { position: sticky; bottom: 0; z-index: 2; background: color-mix(in srgb, var(--paper) 95%, var(--ink)); }
+  }
+  .sky-readout p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+  .sky-readout strong { font-stretch: 112%; }
+
+  /* The map. Its names are too close together for a finger. */
+  @media (width >= 48rem) and (pointer: fine) {
+    .sky[data-map] { padding: 1.75rem 1.75rem 0; }
+    .sky[data-map] .sky-readout { margin-inline: -1.75rem; padding-inline: 1.75rem; }
+    .sky[data-map] .sky-sheet { --sheet-w: 760; --sheet-h: 1440; position: relative; display: block; aspect-ratio: var(--sheet-w) / var(--sheet-h); font-size: clamp(0.875rem, 2.15cqw, 1rem); }
+    .sky[data-map] :is(.sky-chain, .constellation-links) { display: none; }
+    .sky[data-map] .sky-chart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .sky[data-map] .sky-chart-tall { display: block; }
+    .sky[data-map] .constellation {
+      --left: var(--tall-x);
+      --top: var(--tall-y);
+      position: absolute;
+      left: calc(var(--left) / var(--sheet-w) * 100%);
+      top: calc(var(--top) / var(--sheet-h) * 100%);
+      width: calc(var(--w) / var(--sheet-w) * 100%);
+      height: calc(var(--h) / var(--sheet-h) * 100%);
+      pointer-events: none;
+    }
+    .sky[data-map] .constellation ul { position: static; }
+    .sky[data-map] .constellation button { pointer-events: auto; }
+    .sky[data-map] .constellation-title { position: absolute; left: var(--tall-tx, var(--x)); top: var(--tall-ty, var(--y)); width: max-content; max-width: 10.6em; font-size: 1.2em; }
+    .sky[data-map] .constellation-title[data-align='center'] { translate: -50% 0; }
+    .sky[data-map] .constellation-title button { min-height: 1.75rem; padding-top: 0; }
+    .sky[data-map] .star { position: absolute; left: var(--x); top: var(--y); }
+    .sky[data-map] .star button { min-height: 1.75rem; width: max-content; padding: 0; }
+    .sky[data-map] .star button > span { max-width: var(--wrap, none); text-wrap: balance; }
+    /* The box of each button reaches from its star to the end of the name. */
+    .sky[data-map] .star[data-side='r'] { translate: -0.875rem -50%; button { padding-left: 1.375rem; } button::before, button::after { left: 0.875rem; } }
+    .sky[data-map] .star[data-side='l'] { translate: calc(-100% + 0.875rem) -50%; button { padding-right: 1.375rem; text-align: right; } button::before, button::after { left: calc(100% - 0.875rem); } }
+    .sky[data-map] .star[data-side='t'] { translate: -50% calc(-100% + 0.875rem); button { padding-bottom: 1.5rem; text-align: center; } button::before, button::after { left: 50%; top: calc(100% - 0.875rem); } }
+    .sky[data-map] .star[data-side='b'] { translate: -50% -0.875rem; button { padding-top: 1.5rem; text-align: center; } button::before, button::after { left: 50%; top: 0.875rem; } }
+  }
+  @media (width >= 64rem) and (pointer: fine) {
+    .sky[data-map] { padding: 1.75rem 1.25rem 0; }
+    .sky[data-map] .sky-readout { margin-inline: -1.25rem; padding-inline: 1.75rem; }
+    .sky[data-map] .sky-sheet { --sheet-w: 1184; --sheet-h: 776; font-size: clamp(0.875rem, 1.42cqw, 1rem); }
+    .sky[data-map] .sky-chart-tall { display: none; }
+    .sky[data-map] .sky-chart-wide { display: block; }
+    .sky[data-map] .constellation { --left: var(--wide-x); --top: var(--wide-y); }
+    .sky[data-map] .constellation-title { left: var(--x); top: var(--y); }
+  }
+  @media (width >= 80rem) and (pointer: fine) {
+    .sky[data-map] { padding-inline: 1.75rem; }
+    .sky[data-map] .sky-readout { margin-inline: -1.75rem; }
+  }
+
+  /* ---- Repositories: src/components/constellations/OrbitSystem.tsx ---- */
+  .orbits { --tilt: 37deg; --middle: 43%; position: relative; container-type: inline-size; aspect-ratio: 1 / 0.86; overflow-x: clip; user-select: none; }
+  .orbits-stage { position: absolute; inset: 0; perspective: 155cqi; perspective-origin: 50% 16%; }
+  .orbits-space { position: absolute; top: var(--middle); left: 50%; width: 0; height: 0; transform: rotateX(var(--tilt)); transform-style: preserve-3d; }
+  .orbits-rings { position: absolute; top: calc(var(--middle) - 50cqi); left: 0; width: 100cqi; height: 100cqi; overflow: visible; transform: rotateX(var(--tilt)); pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, var(--light-cool), transparent 86%); mask: linear-gradient(rgb(0 0 0 / 0.42), #000 80%); }
+  .orbits-rings circle { r: calc(var(--r) * 1px); fill: none; stroke: var(--ink); stroke-opacity: 0.34; stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: stroke-opacity 300ms; }
+  .orbits-rings circle[data-on] { stroke: var(--comet-cool); stroke-opacity: 1; stroke-width: 2.5; }
+  .orbits-core {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin: -2rem;
+    transform: rotateX(calc(-1 * var(--tilt)));
+    color: var(--ink);
+    pointer-events: none;
+  }
+  .orbits-core::before { content: ''; position: absolute; inset: -3.5rem; background: radial-gradient(closest-side, var(--light-warm), transparent); }
+  .orbits-core svg { position: relative; width: clamp(1.75rem, 6cqi, 2.5rem); height: auto; }
+  .orbit, .orbit-arm { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+  .orbit-arm, .orbit-label { --out: rotateZ(var(--a)) translateX(calc(var(--r) * 1cqi)) rotateZ(calc(-1 * var(--a))); }
+  .orbit-arm { transform: var(--out); }
+  .body {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 3.4rem;
+    height: 3.4rem;
+    margin: -1.7rem;
+    border-radius: 999px;
+    transform: rotateX(calc(-1 * var(--tilt)));
+    opacity: calc(0.62 + 0.38 * var(--near));
+  }
+  @media (pointer: fine) { .body { width: 2.25rem; height: 2.25rem; margin: -1.125rem; } }
+  .body-ball {
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    --size: calc(var(--ball) * 0.62);
+    --day: color-mix(in srgb, var(--accent) 70%, #fff);
+    --night: color-mix(in srgb, var(--accent) 22%, #05080c);
+    border-radius: 999px;
+    background: var(--night);
+    transition: scale 260ms cubic-bezier(0.2, 0.8, 0.3, 1.3), opacity 300ms;
+  }
+  /* The side that faces the middle is in daylight. */
+  .body-ball::before { content: ''; position: absolute; inset: 0; border-radius: inherit; rotate: var(--a); background: radial-gradient(circle at 12% 50%, #fff, var(--day) 26%, var(--night) 82%); }
+  .body[data-testing] .body-ball { --size: var(--ball); --day: #ffbd8a; --night: #4a2008; }
+  .body[data-testing] .body-ball::after { content: ''; position: absolute; inset: -90%; z-index: -1; background: radial-gradient(closest-side, var(--light-warm), transparent); }
+  .orbits[data-busy] .body:not([data-kin]) .body-ball { opacity: 0.4; }
+  .body[data-on] .body-ball { scale: 1.3; outline: 2px solid var(--ink); outline-offset: 4px; }
+  .orbit-label {
+    position: absolute;
+    width: max-content;
+    padding: 0 0.25rem;
+    transform: var(--out) rotateX(calc(-1 * var(--tilt))) translate(-50%, -50%) translateZ(1rem);
+    font-size: 0.75rem;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--muted);
+    pointer-events: none;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+  }
+  .orbit-label[data-on] { color: var(--accent); }
+
+  /* Wider than a phone: seen from a lower place, so the depth shows more. */
+  @media (width >= 40rem) and (height < 30rem) { .orbits { max-width: 26rem; margin-inline: auto; } }
+  @media (width >= 40rem) and (height >= 30rem) {
+    .orbits { --tilt: 55deg; --middle: 44.5%; aspect-ratio: 1 / 0.74; }
+    .orbit-label { padding: 0 0.375rem; font-size: 0.8125rem; }
+  }
+
+  .repo-detail { min-height: 9rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+  .repo-key::before, .repo-list > li::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 60%, transparent); }
+  .repo-key::before { margin-right: 0.5rem; }
+  :is(.repo-key, .repo-list > li)[data-testing]::before { background: var(--comet-warm); }
+  .repo-list > li { position: relative; padding: 0.9rem 0 0.9rem 1.5rem; border-top: 1px solid var(--line); }
+  .repo-list > li:first-child { border-top: 0; }
+  .repo-list > li::before { position: absolute; left: 0; top: 1.5rem; transition: scale 250ms; }
+  .repo-list > li[data-on]::before { scale: 1.5; }
+
+  /* A corner of that system on the card of one repository: src/components/RepoCard.tsx. */
+  .repo-orbits { position: absolute; right: 0; bottom: 0; width: min(15rem, 48%); overflow: visible; pointer-events: none; }
+  .repo-orbits ellipse { fill: none; stroke: var(--ink); stroke-opacity: 0.2; }
+  .repo-orbits-body { fill: var(--comet-warm); }
+  .repo-orbits-glow { fill: var(--comet-warm); opacity: 0.18; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The path of a piece of work draws itself, then a light keeps going along it. */
+  .sky-path { stroke-dasharray: 1; animation: draw 2200ms cubic-bezier(0.35, 0.2, 0.65, 0.9) calc(var(--i, 0) * 700ms) backwards; }
+  .star[data-marked] :is(button, button::before, button::after) { transition-delay: calc(var(--turn, 0) * 2s); }
+  .sky-traffic .flow-line { display: none; }
+  .sky-traffic { animation: appear 600ms ease-out 2200ms backwards; }
+
+  /* The repositories turn slowly, the inner ones faster. Everything rests while the visitor points at them or has chosen one. */
+  .orbit-arm { transition: transform 900ms cubic-bezier(0.3, 0.8, 0.3, 1); }
+  .orbits-rings circle { transition: r 900ms cubic-bezier(0.3, 0.8, 0.3, 1), stroke-opacity 300ms; }
+  .orbit { animation: orbit var(--s) linear infinite; }
+  .body { animation: orbit-upright var(--s) linear infinite, orbit-depth var(--s) ease-in-out calc(var(--phase) * var(--s) * -1) infinite; }
+  .body-ball::before { animation: orbit-day var(--s) linear infinite; }
+  .orbits[data-still] :is(.orbit, .body, .body-ball::before) { animation-play-state: paused; }
+  @keyframes orbit { to { transform: rotateZ(360deg); } }
+  @keyframes orbit-upright { from { transform: rotateZ(0deg) rotateX(calc(-1 * var(--tilt))); } to { transform: rotateZ(-360deg) rotateX(calc(-1 * var(--tilt))); } }
+  @keyframes orbit-day { to { rotate: calc(var(--a) + 360deg); } }
+  @keyframes orbit-depth { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
+}

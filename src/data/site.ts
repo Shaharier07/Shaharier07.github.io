@@ -11,6 +11,8 @@ export const site = {
   location: 'Dhaka, Bangladesh',
 
   headline: 'Raising Software Quality Through AI-Driven Testing, Automation & Engineering Leadership.',
+  /** The words of the headline that are shown in colour. They must appear in it exactly like this. */
+  headlineWords: ['AI-Driven Testing,', 'Automation & Engineering Leadership.'],
   supporting:
     'SQA Lead with 4 years of experience in software quality assurance. I build AI agents that plan, run and report tests, backed by hands-on test automation, API testing and team leadership across product-based and client-based projects.',
   facts: [`${agentCount} AI QA agents built`, '4 years of experience', '10+ projects', 'SQA leadership', 'Automation expertise'],
@@ -22,6 +24,8 @@ export const site = {
   email: 'shaharier.sqa@gmail.com',
   /** Shown in the contact section and in the resume, written as people read it. Set to null to hide it. */
   phone: '+880 1769-911117' as string | null,
+  /** Shows "Open to opportunities" in the footer. Set to false to hide it. */
+  openToOpportunities: true,
   linkedin: 'https://www.linkedin.com/in/shaharier07',
   github: 'https://github.com/Shaharier07',
   githubUser: 'Shaharier07',

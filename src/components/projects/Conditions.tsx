@@ -1,10 +1,5 @@
-import { Braces, ChartNoAxesColumn, FileText, Globe, Smartphone } from 'lucide-react';
 import { useState } from 'react';
-import { apiRequests } from '../data/apiRequests';
-import { frameworkLayers } from '../data/automation';
-import type { Project } from '../data/projects';
-import { GlassStack } from './GlassStack';
-import { Segmented } from './Segmented';
+import { Segmented } from '../Segmented';
 
 const text = {
   en: { dir: 'ltr', title: 'Your order', lines: ['Chicken biryani', 'Borhani, 2 glasses'], fee: 'Delivery fee', total: 'Total', button: 'Place order' },
@@ -17,7 +12,7 @@ const screen = {
 };
 
 /** One checkout screen under the conditions that usually break it. */
-function Conditions() {
+export function Conditions() {
   const [language, setLanguage] = useState<keyof typeof text>('ar');
   const [theme, setTheme] = useState<keyof typeof screen>('dark');
   const [size, setSize] = useState<'phone' | 'desktop'>('phone');
@@ -57,64 +52,3 @@ function Conditions() {
     </div>
   );
 }
-
-const layerIcon = { Scenarios: FileText, Web: Globe, Mobile: Smartphone, API: Braces, Reports: ChartNoAxesColumn };
-
-/** One layer of the framework as a glass block. */
-function Block({ layer, wide }: { layer: keyof typeof layerIcon; wide?: boolean }) {
-  const l = frameworkLayers.find((x) => x.layer === layer)!;
-  const Icon = layerIcon[layer];
-  return (
-    <li className={`glass rounded-2xl p-4 ${wide ? 'col-span-3 flex items-center gap-4' : '@max-[26rem]:col-span-3 @max-[26rem]:flex @max-[26rem]:items-center @max-[26rem]:gap-4'}`}>
-      <Icon size={wide ? 26 : 30} strokeWidth={1.4} aria-hidden="true" className={`shrink-0 text-accent ${wide ? '' : '@[26rem]:mb-5'}`} />
-      <div>
-        <p className="text-sm text-muted">{l.layer}</p>
-        <p className="text-lg leading-snug font-bold">{l.tool}</p>
-        <p className="text-sm leading-snug">{l.runs}</p>
-      </div>
-    </li>
-  );
-}
-const Wires = () => (
-  <li aria-hidden="true" className="col-span-3 grid h-7 grid-cols-3 justify-items-center @max-[26rem]:hidden">
-    {[0, 1, 2].map((i) => <span key={i} className="h-full w-px bg-linear-to-b from-accent to-warm" />)}
-  </li>
-);
-
-const Layers = () => (
-  <figure className="@container w-full self-center">
-    <figcaption className="mb-4 text-muted">From a written scenario to one shared report</figcaption>
-    <ul className="grid grid-cols-3 gap-x-3 @max-[26rem]:gap-y-3">
-      <Block layer="Scenarios" wide />
-      <Wires />
-      <Block layer="Web" />
-      <Block layer="Mobile" />
-      <Block layer="API" />
-      <Wires />
-      <Block layer="Reports" wide />
-    </ul>
-  </figure>
-);
-
-const Requests = () => (
-  <table className="w-full self-center text-left">
-    <caption className="mb-3 text-left text-muted">The ten requests in the collections</caption>
-    <thead className="sr-only"><tr><th>Method</th><th>Request</th><th>API</th></tr></thead>
-    <tbody>
-      {apiRequests.map((r) => (
-        <tr key={r.name} className="border-t border-line">
-          <td className="w-20 py-1.5 font-bold text-accent font-stretch-semi-condensed">{r.method}</td>
-          <td className="py-1.5 pr-3">{r.name}</td>
-          <td className="py-1.5 text-right text-[0.9375rem] text-muted">{r.api}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-);
-
-const all = { conditions: Conditions, layers: Layers, requests: Requests, agents: GlassStack };
-export const Illustration = ({ kind }: { kind: Project['illustration'] }) => {
-  if (!kind) return null;
-  const Drawing = all[kind];
-  return <Drawing />;
-};

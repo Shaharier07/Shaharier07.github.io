@@ -17,7 +17,7 @@ export const skillGroups = [
   {
     name: 'Automation testing',
     skills: [
-      'Playwright', 'JavaScript', 'Node.js', 'Cucumber', 'BDD', 'Page Object Model',
+      'Playwright', 'TypeScript', 'Node.js', 'Cucumber', 'BDD', 'Page Object Model',
       'Automated Regression Testing',
     ],
   },
@@ -28,7 +28,7 @@ export const skillGroups = [
       'Positive and Negative Testing',
     ],
   },
-  { name: 'Development and version control', skills: ['Git', 'GitHub', 'VS Code', 'Node.js', 'JavaScript'] },
+  { name: 'Development and version control', skills: ['Git', 'GitHub', 'VS Code', 'Node.js', 'TypeScript'] },
   {
     name: 'SQA management',
     skills: [
@@ -52,7 +52,7 @@ export const skillEvidence = [
   {
     id: 'framework',
     label: 'Automation framework',
-    skills: ['Playwright', 'JavaScript', 'Node.js', 'Cucumber', 'BDD', 'Page Object Model', 'Automated Regression Testing'],
+    skills: ['Playwright', 'TypeScript', 'Node.js', 'Cucumber', 'BDD', 'Page Object Model', 'Automated Regression Testing'],
   },
   {
     id: 'api',
